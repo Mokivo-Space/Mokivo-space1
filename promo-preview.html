@@ -1,90 +1,59 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mokivo Space — Agency Reel Preview</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mokivo Space — 18s Reel Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--cream:#f3e3c3;--red:#b8431f;--purple:#2b1140;--orange:#ffb347}
-*{box-sizing:border-box}body{margin:0;background:#12091b;color:var(--cream);font:15px/1.5 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center;padding:18px}
-main{width:min(100%,520px)}h1{font-size:18px;margin:0 0 12px;letter-spacing:.08em;text-transform:uppercase}
-.stage{width:min(100%,360px);margin:auto;aspect-ratio:9/16;background:#1b0a2e;border:1px solid #ffffff2b;border-radius:22px;overflow:hidden;box-shadow:0 24px 80px #0008}
-canvas{width:100%;height:100%;display:block}
-.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
-button{border:1px solid #f3e3c3aa;background:#2b1140;color:var(--cream);padding:12px 16px;border-radius:999px;font-weight:800}
-button.primary{background:var(--orange);color:#24102f;border-color:var(--orange)}
-p{color:#cdbfce;text-align:center;font-size:13px}
-</style></head>
-<body><main><h1>Mokivo Space · 18-second agency reel</h1>
-<div class="stage"><canvas id="c" width="540" height="960"></canvas></div>
-<div class="controls"><button id="play" class="primary">Replay</button><button id="record">Export video</button></div>
-<p>Vertical 9:16 · 18 seconds · Tap Export video to record the animation as a WebM clip.</p>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#09080d;color:#f5efe6;font:600 13px Manrope,system-ui;display:grid;place-items:center;padding:14px}main{width:min(100%,560px);display:grid;gap:12px}.top{display:flex;justify-content:space-between;align-items:center;letter-spacing:.12em;font-size:10px}.top span{opacity:.55}.frame{width:100%;aspect-ratio:9/16;border:1px solid #ffffff25;border-radius:22px;overflow:hidden;background:#0e0e12;box-shadow:0 24px 90px #0009}canvas{width:100%;height:100%;display:block}.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.controls button{border:1px solid #ffffff35;background:#21182c;color:#fff;border-radius:999px;padding:10px 14px;font:800 11px Manrope}.controls .primary{background:#ff9f1c;color:#1a1010;border-color:#ff9f1c}.track{height:4px;background:#ffffff24;border-radius:9px;overflow:hidden;flex:1;min-width:70px}.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9f1c,#ff5b38)}#clock{font-size:10px;opacity:.65}.hint{font-size:10px;line-height:1.5;opacity:.55}
+</style></head><body><main>
+<div class="top"><b>MOKIVO SPACE / REEL CONCEPT 02</b><span>18 SEC · 9:16 · 1080×1920 TARGET</span></div>
+<div class="frame"><canvas id="c" width="720" height="1280"></canvas></div>
+<div class="controls"><button class="primary" id="play">▶ Play</button><button id="restart">↺ Restart</button><button id="voice">Voice: on</button><div class="track"><i id="progress"></i></div><span id="clock">00.0 / 18.0</span></div>
+<div class="hint">Animated visual preview with timed narration and original UI-style sound cues. Browser voice is for timing only; record the supplied VO script as a clean voice track for the final edit.</div>
 </main>
 <script>
-const c=document.getElementById('c'),x=c.getContext('2d'),W=540,H=960;
-const cream='#f3e3c3',orange='#ffb347',purple='#1b0a2e',red='#b8431f';
+(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d'),W=720,H=1280,D=Math.PI*2,cream='#f5efe6',amber='#ff9f1c',violet='#231138',dark='#0e0e12',mint='#22c55e';
 const scenes=[
-{a:'AGRA BUSINESS',b:'OWNERS…',s:'Your next customer is scrolling.',tag:'THE HOOK',kind:0},
-{a:'WILL THEY',b:'NOTICE YOU?',s:'Stand out where customers discover brands.',tag:'GET NOTICED',kind:1},
-{a:'REELS THAT',b:'SHOW YOUR STORY.',s:'Content made around what makes you different.',tag:'CONTENT',kind:2},
-{a:'WE VISIT.',b:'WE RECORD.',s:'On-location filming at your business.',tag:'DONE FOR YOU',kind:3},
-{a:'WE POST.',b:'YOU SHOW UP.',s:'Instagram setup, optimisation and management.',tag:'SOCIAL MEDIA',kind:4},
-{a:'BE EASIER',b:'TO FIND.',s:'Google Business Profile + review QR codes.',tag:'GOOGLE',kind:5},
-{a:'YOUR BRAND.',b:'ONLINE.',s:'Basic business websites and ad management.',tag:'DIGITAL PRESENCE',kind:6},
-{a:'READY TO',b:'GROW?',s:'Comment GROW for details.',tag:'MOKIVO SPACE',kind:7}
-];
-const duration=18000;
-let start=performance.now(),paused=false,raf=0;
-function rr(ctx,xx,yy,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(xx,yy,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-function text(str,xx,yy,size,color,weight=800,align='left'){x.font=weight+' '+size+'px system-ui';x.fillStyle=color;x.textAlign=align;x.fillText(str,xx,yy)}
-function wrap(str,yy,size,color){x.font='800 '+size+'px system-ui';x.fillStyle=color;x.textAlign='center';let words=str.split(' '),line='',lines=[];for(let w of words){let t=(line+' '+w).trim();if(x.measureText(t).width>450){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.forEach((l,i)=>x.fillText(l,W/2,yy+i*(size+8)))}
-function draw(now){
- let elapsed=(now-start)%duration,idx=Math.min(7,Math.floor(elapsed/2250)),local=(elapsed%2250)/2250,sc=scenes[idx];
- let fade=Math.min(1,local*5,(1-local)*5);
- let grad=x.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#4a1d58');grad.addColorStop(.52,'#24102f');grad.addColorStop(1,'#7c2b36');x.fillStyle=grad;x.fillRect(0,0,W,H);
- // glowing ambient circles
- x.globalAlpha=.14;x.fillStyle=orange;x.beginPath();x.arc(470+Math.sin(now/900)*20,160,130,0,Math.PI*2);x.fill();x.globalAlpha=1;
- // brand header
- text('MOKIVO',32,54,25,cream,900);text('SPACE',133,54,25,orange,900);
- text('AGRA  /  INDIA',508,52,12,'#ead9c5',700,'right');
- x.strokeStyle='#f3e3c344';x.beginPath();x.moveTo(32,78);x.lineTo(508,78);x.stroke();
- // tag pill
- rr(x,32,112,Math.max(116,sc.tag.length*10+34),36,18,red);
- text(sc.tag,49,136,13,cream,800);
- // headline
- x.save();x.globalAlpha=fade;x.translate(0,(1-fade)*32);
- wrap(sc.a,285,49,cream);wrap(sc.b,350,49,orange);x.restore();
- x.globalAlpha=fade;wrap(sc.s,420,19,'#e8d9cf');x.globalAlpha=1;
- // animated visual card
- rr(x,32,520,476,290,26,'#170b25cc','#f3e3c344');
- const k=sc.kind,shift=Math.sin(now/320)*8;
- if(k===0||k===1){
-  ['YOUR SHOP','YOUR BRAND','YOUR STORY'].forEach((v,i)=>{let xx=63+i*144;rr(x,xx,560+shift*(i-1),126,208,15,i===1?red:'#39204b');rr(x,xx+10,572+shift*(i-1),106,126,10,i===1?orange:'#76506f');text(v,xx+63,735+shift*(i-1),11,cream,800,'center');text('REEL  ·  9:16',xx+63,756+shift*(i-1),9,'#d9c9d6',600,'center')});
- }else if(k===2||k===3||k===4){
-  ['VISIT','RECORD','POST'].forEach((v,i)=>{let xx=60+i*150;rr(x,xx,580,120,176,20,i===1?orange:'#321743');text(['⌖','◉','↗'][i],xx+60,660,55,i===1?purple:cream,800,'center');text(v,xx+60,718,17,i===1?purple:cream,900,'center');if(i<2){text('→',xx+134,680,24,orange,900,'center')}});
- }else if(k===5||k===6){
-  [['INSTAGRAM','Reels + page'],['GOOGLE','Maps + reviews'],['WEBSITE','Your own site']].forEach((v,i)=>{let xx=55+i*150;rr(x,xx,572,130,196,18,'#f3e3c3');rr(x,xx+13,587,104,70,12,i===1?red:purple);text(['◎','⌖','▣'][i],xx+65,638,37,orange,900,'center');text(v[0],xx+65,691,13,purple,900,'center');text(v[1],xx+65,718,10,'#654d68',700,'center')});
- }else{
-  rr(x,66,566,408,198,22,purple);text('MOKIVO SPACE',96,615,21,orange,900);text('MAKE YOUR',96,674,37,cream,900);text('BUSINESS VISIBLE.',96,720,31,cream,900);rr(x,96,739,348,10,5,orange);
- }
- // footer
- text('MARKETING & CREATIVE AGENCY',32,874,12,'#d6c4d1',700);
- text('MOKIVO SPACE',508,874,12,cream,800,'right');
- rr(x,32,906,476,7,4,'#ffffff25');rr(x,32,906,476*elapsed/duration,7,4,orange);
- // tiny scene number
- text('0'+(idx+1)+' / 08',508,930,11,'#e9d8ce',700,'right');
- raf=requestAnimationFrame(draw);
-}
-function replay(){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(draw)}
-document.getElementById('play').onclick=replay;
-let recording=false;
-document.getElementById('record').onclick=()=>{
- if(recording)return;
- const btn=document.getElementById('record');recording=true;btn.textContent='Recording…';
- replay();
- const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});
- const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- rec.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mokivo-space-agency-reel.webm';a.click();URL.revokeObjectURL(url);btn.textContent='Export video';recording=false};
- rec.start();setTimeout(()=>rec.stop(),duration);
-};
-replay();
+{a:0,b:2.5,vo:'Agra business owners—are customers scrolling right past your brand?'},
+{a:2.5,b:4.2,vo:'We create scroll-stopping Reels and AI-assisted content built for your business.'},
+{a:4.2,b:6.8,vo:'From on-location video shoots to complete Instagram page management—we handle it all.'},
+{a:6.8,b:9.8,vo:'Show up on Google with a full Business Profile and custom review QR codes.'},
+{a:9.8,b:12.6,vo:'Plus custom business websites and targeted ad management that turn views into customers.'},
+{a:12.6,b:15.2,vo:'Everything your brand needs under one roof—at Mokivo Space.'},
+{a:15.2,b:18,vo:'Comment GROW for details—or visit our website to get started.'}];
+let t=0,last=0,playing=false,raf=0,voice=true,said=-1,audio=null,master=null,lastBeat=-1;
+const rr=(a,b,w,h,r,fill,stroke)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.strokeStyle=stroke;x.lineWidth=2;x.stroke()}};
+function text(s,px,py,size,color=cream,font='800 34px Manrope',align='center'){x.save();x.textAlign=align;x.textBaseline='middle';x.font=font.replace('34px',size+'px');x.fillStyle=color;x.fillText(s,px,py);x.restore()}
+function glow(s,px,py,size,color){x.save();x.shadowColor=color;x.shadowBlur=30;text(s,px,py,size,color,'400 34px Anton');x.restore()}
+function bg(a,b){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function grain(){for(let i=0;i<130;i++){x.fillStyle='rgba(255,255,255,'+((i%4)+1)*.009+')';x.fillRect((i*97.13)%W,(i*213.7)%H,2,2)}}
+function pill(s,cx,cy,w,fill=amber,fg='#1a1010'){rr(cx-w/2,cy-27,w,54,27,fill);text(s,cx,cy,19,fg)}
+function star(cx,cy,r,col=amber){x.save();x.translate(cx,cy);x.strokeStyle=col;x.lineWidth=4;x.shadowColor=col;x.shadowBlur=18;for(let i=0;i<4;i++){x.rotate(Math.PI/4);x.beginPath();x.moveTo(0,-r*.25);x.lineTo(0,-r);x.stroke()}x.restore()}
+function scene0(p){bg('#25332e','#101116');let g=x.createLinearGradient(60,0,620,850);g.addColorStop(0,'#ffb34d55');g.addColorStop(1,'#ffb34d00');x.fillStyle=g;x.beginPath();x.moveTo(50,0);x.lineTo(550,0);x.lineTo(720,950);x.lineTo(300,950);x.fill();text('AGRA BUSINESSES…',360,160,50,cream,'400 34px Anton');text('still scrolling past?',360,230,49,amber,'700 34px Caveat');
+function pol(cx,cy,w,h,angle,label,inside){x.save();x.translate(cx,cy);x.rotate(angle);rr(-w/2,-h/2,w,h,8,'#f5efe6');rr(-w/2+14,-h/2+14,w-28,h-72,4,inside);text(label,0,h/2-31,20,'#241b25');x.restore();x.fillStyle='#d54a3e';x.beginPath();x.arc(cx,cy-h/2+12,9,0,D);x.fill()}
+x.save();x.translate(360,625);x.scale(1+Math.sin(p*3)*.025,1+Math.sin(p*3)*.025);x.translate(-360,-625);pol(220,550,270,355,-.1,'YOUR SHOP','#80533d');pol(500,660,270,355,.08,'EMPTY FEED','#30454a');x.restore();text('YOUR NEXT CUSTOMER IS',360,1060,18,'#ffffffaa');glow('ONE REEL AWAY',360,1110,50,cream)}
+function reel(cx,cy,s,k,p){x.save();x.translate(cx,cy);x.rotate(Math.sin(p+k)*.025);x.scale(s,s);rr(-98,-178,196,356,22,'#17141d','#ffffff55');let g=x.createLinearGradient(-80,-150,80,150);g.addColorStop(0,['#e5a05b','#58314c','#e2b77c'][k]);g.addColorStop(1,['#39201e','#1b2335','#283d3c'][k]);rr(-85,-164,170,270,14,g);
+if(k===0){x.fillStyle='#4b2b22';x.beginPath();x.ellipse(0,-24,59,70,0,0,D);x.fill();x.fillStyle='#ffcf8d';x.beginPath();x.ellipse(0,32,56,52,0,0,D);x.fill()}
+if(k===1){rr(-60,-90,120,120,12,'#a87a55');rr(-48,-77,96,91,7,'#d8b48c')}
+if(k===2){x.fillStyle='#d9a84f';x.beginPath();x.arc(0,-20,52,0,D);x.fill();x.fillStyle='#f8e0a3';x.beginPath();x.arc(0,-20,27,0,D);x.fill()}
+rr(-58,119,116,25,12,'#ffffff20');text('▶ REEL',0,132,13,cream);x.restore()}
+function scene1(p){bg('#0c0d13','#241238');grain();glow('REELS + AI CONTENT',360,150,45,cream);pill('MADE TO STOP THE SCROLL',360,225,430);reel(360,700,1.05,0,p);reel(155,730,.82,1,p);reel(565,730,.82,2,p);star(560,405,30,'#fff0c8');star(160,470,20,'#80dfff')}
+function scene2(p){bg('#121018','#211138');grain();text('WE VISIT.',360,135,58,cream,'400 34px Anton');text('WE RECORD.',360,210,58,cream,'400 34px Anton');text('WE MANAGE.',360,285,58,amber,'700 34px Caveat');rr(76,350,568,310,24,'#111820','#ffffff66');x.strokeStyle='#f5efe6';x.lineWidth=3;x.strokeRect(112,392,496,225);x.fillStyle='#ef554a';x.beginPath();x.arc(145,382,8,0,D);x.fill();text('REC',170,382,16,'#ff7168','800 34px Manrope','left');
+x.save();x.translate(360,835);x.transform(1,.06,-.28,.92,0,0);rr(-290,-145,580,290,20,'#1c1d29','#ffffff44');for(let j=0;j<4;j++){rr(-265,-105+j*58,530,43,7,['#52324d','#29483f','#3e345a','#4d3440'][j]);for(let k=0;k<5;k++)rr(-245+k*105,-97+j*58,83,27,5,['#db8c4c','#7c65ae','#428c79','#be5774','#5d76ac'][(j+k)%5])}x.restore();pill('ON-LOCATION SHOOT',205,1090,300,cream,violet);pill('PAGE MANAGEMENT',515,1160,310)}
+function scene3(p){bg('#f4efe7','#d8e7e9');text('BE FOUND FIRST.',360,150,55,'#241d2a','400 34px Anton');rr(78,270,564,520,30,'#ffffffdf','#c3d2d3');x.save();x.beginPath();x.roundRect(100,292,520,350,20);x.clip();x.fillStyle='#dce9dc';x.fillRect(100,292,520,350);for(let i=0;i<9;i++){x.strokeStyle='#b7cbb6';x.lineWidth=13;x.beginPath();x.moveTo(90+i*70,280);x.lineTo(180+i*55,680);x.stroke();x.strokeStyle='#fff';x.lineWidth=18;x.beginPath();x.moveTo(90,320+i*42);x.lineTo(630,300+i*48);x.stroke()}x.strokeStyle='#88b8bd';x.lineWidth=22;x.beginPath();x.moveTo(100,600);x.bezierCurveTo(260,510,390,660,620,400);x.stroke();x.restore();x.save();x.translate(360,465+Math.sin(p*8)*8);x.fillStyle='#e34e42';x.beginPath();x.arc(0,0,36,Math.PI,0);x.lineTo(0,68);x.closePath();x.fill();x.fillStyle='#fff';x.beginPath();x.arc(0,-4,11,0,D);x.fill();x.restore();rr(130,700,460,150,20,'#fff','#d7d7d7');text('GOOGLE REVIEWS',360,730,18,'#28212b');for(let a=0;a<11;a++)for(let b=0;b<11;b++)if((a*7+b*11+a*b)%5<2){x.fillStyle='#20202a';x.fillRect(160+a*10,760+b*7,7,6)}text('★★★★★',465,785,30,'#e7a52c');text('SCAN · REVIEW · DONE',465,825,12,'#34303a');text('Google Business Profile  ·  Review QR',360,930,19,'#276448')}
+function scene4(p){bg('#101018','#241238');grain();text('WEBSITES + ADS',360,150,55,cream,'400 34px Anton');pill('BUILT TO CONVERT',360,225,300);x.save();x.translate(360,680);x.transform(1,.06,-.12,1,0,0);rr(-245,-180,490,310,24,'#25232e','#ffffff66');rr(-225,-160,450,265,12,'#f4efe6');rr(-205,-140,410,30,8,'#2a2332');text('YOUR BUSINESS',-175,-125,12,cream,'800 34px Manrope','left');rr(-190,-85,180,120,10,'#e5b17d');rr(10,-85,180,120,10,'#344e49');text('MAKE IT',0,95,30,'#211a29','400 34px Anton');text('EASY TO FIND.',0,130,27,'#b24e29','400 34px Anton');x.fillStyle='#55515b';x.beginPath();x.moveTo(-280,135);x.lineTo(280,135);x.lineTo(230,170);x.lineTo(-230,170);x.fill();x.restore();for(let i=0;i<5;i++){let h=60+i*40+Math.sin(p*6+i)*8;rr(490+i*35,1080-h,22,h,7,mint)}x.strokeStyle=mint;x.lineWidth=6;x.beginPath();x.moveTo(500,1040);x.lineTo(560,950);x.lineTo(615,970);x.lineTo(680,850);x.stroke();star(680,850,22,mint);text('YOUR SITE. YOUR AUDIENCE.',360,1160,18,'#ffffffbb')}
+function scene5(p){bg('#100d19','#28123c');grain();text('ALL IN ONE',360,155,62,cream,'400 34px Anton');text('creative agency.',360,220,52,amber,'700 34px Caveat');x.save();x.translate(360,790);rr(-270,-70,540,260,30,'#33214b','#8d70a8');rr(-250,-112,250,72,18,'#49305e','#8d70a8');[['R','Reels','#d36b4a'],['●','Shoots','#4e8b78'],['G','Google','#5486c4'],['↗','Web + Ads','#b67b35']].forEach((v,i)=>{let xx=-195+i*130,yy=-220+Math.sin(p*6+i)*9,sc=1-Math.max(0,p*1.4-i*.24)*.42;x.save();x.translate(xx,yy);x.scale(sc,sc);rr(-42,-42,84,84,22,v[2]);text(v[0],0,-3,40,'#fff');text(v[1],0,62,12,cream);x.restore();if(p>i*.15+.12)star(xx,yy+40,17,'#fff')});x.restore();text('ONE TEAM. THE WHOLE SETUP.',360,1110,18,'#ffffffbb')}
+function scene6(p){let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#382047');g.addColorStop(.55,'#80506b');g.addColorStop(1,'#e18b42');x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<5;i++){x.fillStyle='#ffffff18';x.beginPath();x.ellipse(70+i*155,230+(i%2)*35,100,26,0,0,D);x.fill()}x.save();x.shadowColor='#fff';x.shadowBlur=38;rr(70,440,580,300,42,'#ffffff2c','#ffffffaa');x.restore();text('COMMENT',360,520,30,cream);glow('GROW',360,615,86,'#fff');text('FOR DETAILS.',360,710,44,amber,'400 34px Anton');rr(160,810,400,66,33,'#ffffffdd');text('VISIT OUR WEBSITE ↗',360,843,20,'#21172b');text('mokivo-space.github.io',360,925,17,cream);x.save();x.shadowColor=amber;x.shadowBlur=30;text('MOKIVO SPACE',360,1100,57,'#fff','400 34px Anton');x.restore();text('AGRA · INDIA',360,1160,14,'#ffffffaa')}
+function wrapText(str,cx,cy,max){x.font='600 16px Manrope';let words=str.split(' '),lines=[],l='';for(let w of words){let z=l?l+' '+w:w;if(x.measureText(z).width>max&&l){lines.push(l);l=w}else l=z}if(l)lines.push(l);lines.slice(0,2).forEach((z,i)=>x.fillText(z,cx,cy+(i-(Math.min(2,lines.length)-1)/2)*20))}
+function draw(time){x.clearRect(0,0,W,H);let idx=scenes.findIndex(s=>time>=s.a&&time<s.b);if(idx<0)idx=6;let s=scenes[idx],p=Math.max(0,Math.min(1,(time-s.a)/(s.b-s.a)));x.save();x.globalAlpha=Math.min(1,(time-s.a)/.18,(s.b-time)/.13);[scene0,scene1,scene2,scene3,scene4,scene5,scene6][idx](p);x.restore();x.fillStyle='#ffffff26';x.fillRect(42,34,636,4);x.fillStyle=amber;x.fillRect(42,34,636*time/18,4);text('MOKIVO SPACE',60,72,15,'#ffffffb9');x.fillStyle='#08070bc9';x.fillRect(34,1182,652,64);x.textAlign='center';x.textBaseline='middle';wrapText(s.vo,360,1213,610)}
+function ensureAudio(){if(audio)return;audio=new(window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.15;master.connect(audio.destination)}
+function tone(f,d,type='sine',v=.1){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(v,audio.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+d+.02)}
+function sfx(i){if(!audio)return;tone(i===3?740: i===6?880:180,.12,i===3?'sine':'triangle',.08);setTimeout(()=>tone(110,.18,'sine',.09),55)}
+function speak(i){if(!voice||!('speechSynthesis'in window)||said===i)return;said=i;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(scenes[i].vo);u.rate=1.08;u.pitch=.92;u.volume=.9;let v=speechSynthesis.getVoices().find(v=>/en-IN|en-GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+function update(){$('#progress').style.width=(t/18*100)+'%';$('#clock').textContent=t.toFixed(1).padStart(4,'0')+' / 18.0'}
+function tick(now){if(!playing)return;let dt=Math.min(.05,(now-last)/1000||0);last=now;t=Math.min(18,t+dt);let idx=scenes.findIndex(s=>t>=s.a&&t<s.b);if(idx<0)idx=6;if(idx!==said){speak(idx);sfx(idx)}let beat=Math.floor(t*2);if(beat!==lastBeat){lastBeat=beat;tone(beat%2?520:74,.09,beat%2?'sine':'sine',beat%2?.025:.12)}draw(t);update();if(t>=18){playing=false;$('#play').textContent='▶ Play';if('speechSynthesis'in window)speechSynthesis.cancel();return}raf=requestAnimationFrame(tick)}
+function start(){ensureAudio();audio.resume();if(t>=18){t=0;said=-1}playing=true;last=performance.now();$('#play').textContent='Ⅱ Pause';raf=requestAnimationFrame(tick)}
+$('#play').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶ Play';if('speechSynthesis'in window)speechSynthesis.cancel()}else start()};
+$('#restart').onclick=()=>{playing=false;cancelAnimationFrame(raf);if('speechSynthesis'in window)speechSynthesis.cancel();t=0;said=-1;draw(0);update();$('#play').textContent='▶ Play'};
+$('#voice').onclick=()=>{voice=!voice;$('#voice').textContent='Voice: '+(voice?'on':'off');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();if(voice&&playing){said=-1;speak(scenes.findIndex(s=>t>=s.a&&t<s.b))}};
+let t=0;draw(0);update();
+})();
 </script></body></html>
