@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mokivo Space — Agency Reel Preview</title>
+<style>
+:root{color-scheme:dark;--cream:#f3e3c3;--red:#b8431f;--purple:#2b1140;--orange:#ffb347}
+*{box-sizing:border-box}body{margin:0;background:#12091b;color:var(--cream);font:15px/1.5 system-ui,sans-serif;display:grid;min-height:100svh;place-items:center;padding:18px}
+main{width:min(100%,520px)}h1{font-size:18px;margin:0 0 12px;letter-spacing:.08em;text-transform:uppercase}
+.stage{width:min(100%,360px);margin:auto;aspect-ratio:9/16;background:#1b0a2e;border:1px solid #ffffff2b;border-radius:22px;overflow:hidden;box-shadow:0 24px 80px #0008}
+canvas{width:100%;height:100%;display:block}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:16px 0}
+button{border:1px solid #f3e3c3aa;background:#2b1140;color:var(--cream);padding:12px 16px;border-radius:999px;font-weight:800}
+button.primary{background:var(--orange);color:#24102f;border-color:var(--orange)}
+p{color:#cdbfce;text-align:center;font-size:13px}
+</style></head>
+<body><main><h1>Mokivo Space · 18-second agency reel</h1>
+<div class="stage"><canvas id="c" width="540" height="960"></canvas></div>
+<div class="controls"><button id="play" class="primary">Replay</button><button id="record">Export video</button></div>
+<p>Vertical 9:16 · 18 seconds · Tap Export video to record the animation as a WebM clip.</p>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=540,H=960;
+const cream='#f3e3c3',orange='#ffb347',purple='#1b0a2e',red='#b8431f';
+const scenes=[
+{a:'AGRA BUSINESS',b:'OWNERS…',s:'Your next customer is scrolling.',tag:'THE HOOK',kind:0},
+{a:'WILL THEY',b:'NOTICE YOU?',s:'Stand out where customers discover brands.',tag:'GET NOTICED',kind:1},
+{a:'REELS THAT',b:'SHOW YOUR STORY.',s:'Content made around what makes you different.',tag:'CONTENT',kind:2},
+{a:'WE VISIT.',b:'WE RECORD.',s:'On-location filming at your business.',tag:'DONE FOR YOU',kind:3},
+{a:'WE POST.',b:'YOU SHOW UP.',s:'Instagram setup, optimisation and management.',tag:'SOCIAL MEDIA',kind:4},
+{a:'BE EASIER',b:'TO FIND.',s:'Google Business Profile + review QR codes.',tag:'GOOGLE',kind:5},
+{a:'YOUR BRAND.',b:'ONLINE.',s:'Basic business websites and ad management.',tag:'DIGITAL PRESENCE',kind:6},
+{a:'READY TO',b:'GROW?',s:'Comment GROW for details.',tag:'MOKIVO SPACE',kind:7}
+];
+const duration=18000;
+let start=performance.now(),paused=false,raf=0;
+function rr(ctx,xx,yy,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(xx,yy,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function text(str,xx,yy,size,color,weight=800,align='left'){x.font=weight+' '+size+'px system-ui';x.fillStyle=color;x.textAlign=align;x.fillText(str,xx,yy)}
+function wrap(str,yy,size,color){x.font='800 '+size+'px system-ui';x.fillStyle=color;x.textAlign='center';let words=str.split(' '),line='',lines=[];for(let w of words){let t=(line+' '+w).trim();if(x.measureText(t).width>450){lines.push(line);line=w}else line=t}if(line)lines.push(line);lines.forEach((l,i)=>x.fillText(l,W/2,yy+i*(size+8)))}
+function draw(now){
+ let elapsed=(now-start)%duration,idx=Math.min(7,Math.floor(elapsed/2250)),local=(elapsed%2250)/2250,sc=scenes[idx];
+ let fade=Math.min(1,local*5,(1-local)*5);
+ let grad=x.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#4a1d58');grad.addColorStop(.52,'#24102f');grad.addColorStop(1,'#7c2b36');x.fillStyle=grad;x.fillRect(0,0,W,H);
+ // glowing ambient circles
+ x.globalAlpha=.14;x.fillStyle=orange;x.beginPath();x.arc(470+Math.sin(now/900)*20,160,130,0,Math.PI*2);x.fill();x.globalAlpha=1;
+ // brand header
+ text('MOKIVO',32,54,25,cream,900);text('SPACE',133,54,25,orange,900);
+ text('AGRA  /  INDIA',508,52,12,'#ead9c5',700,'right');
+ x.strokeStyle='#f3e3c344';x.beginPath();x.moveTo(32,78);x.lineTo(508,78);x.stroke();
+ // tag pill
+ rr(x,32,112,Math.max(116,sc.tag.length*10+34),36,18,red);
+ text(sc.tag,49,136,13,cream,800);
+ // headline
+ x.save();x.globalAlpha=fade;x.translate(0,(1-fade)*32);
+ wrap(sc.a,285,49,cream);wrap(sc.b,350,49,orange);x.restore();
+ x.globalAlpha=fade;wrap(sc.s,420,19,'#e8d9cf');x.globalAlpha=1;
+ // animated visual card
+ rr(x,32,520,476,290,26,'#170b25cc','#f3e3c344');
+ const k=sc.kind,shift=Math.sin(now/320)*8;
+ if(k===0||k===1){
+  ['YOUR SHOP','YOUR BRAND','YOUR STORY'].forEach((v,i)=>{let xx=63+i*144;rr(x,xx,560+shift*(i-1),126,208,15,i===1?red:'#39204b');rr(x,xx+10,572+shift*(i-1),106,126,10,i===1?orange:'#76506f');text(v,xx+63,735+shift*(i-1),11,cream,800,'center');text('REEL  ·  9:16',xx+63,756+shift*(i-1),9,'#d9c9d6',600,'center')});
+ }else if(k===2||k===3||k===4){
+  ['VISIT','RECORD','POST'].forEach((v,i)=>{let xx=60+i*150;rr(x,xx,580,120,176,20,i===1?orange:'#321743');text(['⌖','◉','↗'][i],xx+60,660,55,i===1?purple:cream,800,'center');text(v,xx+60,718,17,i===1?purple:cream,900,'center');if(i<2){text('→',xx+134,680,24,orange,900,'center')}});
+ }else if(k===5||k===6){
+  [['INSTAGRAM','Reels + page'],['GOOGLE','Maps + reviews'],['WEBSITE','Your own site']].forEach((v,i)=>{let xx=55+i*150;rr(x,xx,572,130,196,18,'#f3e3c3');rr(x,xx+13,587,104,70,12,i===1?red:purple);text(['◎','⌖','▣'][i],xx+65,638,37,orange,900,'center');text(v[0],xx+65,691,13,purple,900,'center');text(v[1],xx+65,718,10,'#654d68',700,'center')});
+ }else{
+  rr(x,66,566,408,198,22,purple);text('MOKIVO SPACE',96,615,21,orange,900);text('MAKE YOUR',96,674,37,cream,900);text('BUSINESS VISIBLE.',96,720,31,cream,900);rr(x,96,739,348,10,5,orange);
+ }
+ // footer
+ text('MARKETING & CREATIVE AGENCY',32,874,12,'#d6c4d1',700);
+ text('MOKIVO SPACE',508,874,12,cream,800,'right');
+ rr(x,32,906,476,7,4,'#ffffff25');rr(x,32,906,476*elapsed/duration,7,4,orange);
+ // tiny scene number
+ text('0'+(idx+1)+' / 08',508,930,11,'#e9d8ce',700,'right');
+ raf=requestAnimationFrame(draw);
+}
+function replay(){cancelAnimationFrame(raf);start=performance.now();raf=requestAnimationFrame(draw)}
+document.getElementById('play').onclick=replay;
+let recording=false;
+document.getElementById('record').onclick=()=>{
+ if(recording)return;
+ const btn=document.getElementById('record');recording=true;btn.textContent='Recording…';
+ replay();
+ const stream=c.captureStream(30),rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{const blob=new Blob(chunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mokivo-space-agency-reel.webm';a.click();URL.revokeObjectURL(url);btn.textContent='Export video';recording=false};
+ rec.start();setTimeout(()=>rec.stop(),duration);
+};
+replay();
+</script></body></html>
