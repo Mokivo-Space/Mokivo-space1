@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>The Incursion 3D — Hanuman vs Shiva (60s Cinematic)</title>
+<style>
+  :root {
+    --gold: #f5b963;
+    --cyan: #57c7ff;
+    --bg: #04060b;
+    --panel: rgba(9, 13, 22, 0.94);
+    --border: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: #eef2f8;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    position: relative;
+    width: min(100vw, calc((100vh - 58px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: #000;
+    box-shadow: 0 28px 90px rgba(0,0,0,0.95), 0 0 0 1px var(--border);
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  #gl { width: 100%; height: 100%; display: block; }
+  .bar {
+    position: absolute; left: 0; width: 100%; height: 7.5%;
+    background: #000; z-index: 4; pointer-events: none;
+  }
+  .bar.top { top: 0; }
+  .bar.bottom { bottom: 0; }
+  .vignette {
+    position: absolute; inset: 0; z-index: 3; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.72) 100%);
+  }
+  .impact-flash {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,248,225,0.96), rgba(255,190,100,0.42) 45%, transparent 76%);
+    opacity: 0;
+  }
+  .hud-top {
+    position: absolute; top: 9.2%; left: 2.5%; z-index: 6;
+    display: flex; align-items: center; gap: 9px;
+    font-size: clamp(9px, 1vw, 11px); letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.95);
+    pointer-events: none;
+  }
+  .hud-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 10px var(--gold);
+  }
+  .hud-right {
+    position: absolute; top: 9%; right: 2.5%; z-index: 8;
+    display: flex; gap: 8px;
+  }
+  .mini-btn {
+    background: rgba(8,12,20,0.74);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: clamp(9px, 1vw, 11px);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .mini-btn:hover { background: rgba(255,255,255,0.18); }
+  .mini-btn.rec { border-color: #ef4444; color: #fca5a5; }
+  .subtitles {
+    position: absolute; bottom: 9.8%; left: 50%; transform: translateX(-50%);
+    width: 86%; text-align: center; z-index: 6; pointer-events: none;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.98), 0 0 24px rgba(0,0,0,0.9);
+    transition: opacity 0.22s ease;
+    opacity: 0;
+  }
+  .sub-hi {
+    font-size: clamp(13px, 2.15vw, 24px);
+    font-weight: 600; color: #fff; line-height: 1.32;
+  }
+  .sub-en {
+    font-size: clamp(10px, 1.1vw, 14px);
+    color: rgba(245, 214, 160, 0.94);
+    margin-top: 2px; font-style: italic;
+  }
+  .overlay {
+    position: absolute; inset: 0; z-index: 12;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, rgba(12,18,32,0.55), rgba(2,4,8,0.88));
+    backdrop-filter: blur(6px);
+    text-align: center; padding: 24px;
+    transition: opacity 0.35s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h1 {
+    font-size: clamp(22px, 3.8vw, 46px);
+    font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+    background: linear-gradient(90deg, #fff, var(--gold), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .overlay p {
+    max-width: 640px; font-size: clamp(12px, 1.25vw, 14px);
+    color: rgba(226,232,240,0.84); line-height: 1.5; margin-bottom: 22px;
+  }
+  .btn-play {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #fff; border: none; padding: 13px 34px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    cursor: pointer; box-shadow: 0 10px 34px rgba(245,158,11,0.45);
+    transition: transform 0.18s ease;
+  }
+  .btn-play:hover { transform: scale(1.04); }
+
+  /* Asset Loader Drawer */
+  .drawer {
+    position: absolute; top: 14.5%; right: 2.5%; width: min(340px, 90vw); max-height: 70%;
+    overflow-y: auto; z-index: 15;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.88);
+    display: none; font-size: 12px;
+  }
+  .drawer.open { display: block; }
+  .drawer h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--gold); margin: 10px 0 6px; border-bottom: 1px solid var(--border); padding-bottom: 4px;
+  }
+  .drawer h3:first-child { margin-top: 0; }
+  .asset-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .asset-row label { color: rgba(255,255,255,0.84); font-weight: 600; display: flex; justify-content: space-between; }
+  .asset-row input[type="file"] { font-size: 11px; color: #cbd5e1; }
+  .asset-status { font-size: 10px; color: #94a3b8; }
+  .asset-status.ok { color: #86efac; }
+  .asset-status.err { color: #fca5a5; }
+  .drawer-note {
+    font-size: 10.5px; color: rgba(203,213,225,0.74); line-height: 1.45; margin-top: 8px;
+    background: rgba(255,255,255,0.04); padding: 8px; border-radius: 6px;
+  }
+
+  /* Controls */
+  .controls {
+    width: min(100vw, calc((100vh - 58px) * 16 / 9));
+    min-height: 50px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #090d16;
+    border-top: 1px solid var(--border); font-size: 12px;
+  }
+  .controls button, .controls select {
+    background: rgba(255,255,255,0.08); color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px;
+  }
+  .controls button:hover, .controls select:hover { background: rgba(255,255,255,0.18); }
+  .scrubber { flex: 1; min-width: 120px; accent-color: #f59e0b; cursor: pointer; }
+  .time {
+    font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.82);
+    min-width: 84px; text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="gl"></canvas>
+  <div class="vignette"></div>
+  <div class="impact-flash" id="impactFlash"></div>
+  <div class="bar top"></div>
+  <div class="bar bottom"></div>
+
+  <div class="hud-top">
+    <span class="hud-dot"></span>
+    <span id="shotLabel">STATE 1 • THE STANDOFF</span>
+  </div>
+
+  <div class="hud-right">
+    <button class="mini-btn" id="drawerBtn">Models &amp; Audio</button>
+    <button class="mini-btn" id="exportBtn">Export WebM</button>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <h3>Rigged GLB / GLTF Characters</h3>
+    <div class="asset-row">
+      <label>Lord Shiva (.glb/.gltf) <span id="stShiva" class="asset-status">Fallback rig</span></label>
+      <input type="file" id="fileShiva" accept=".glb,.gltf" />
+    </div>
+    <div class="asset-row">
+      <label>Lord Hanuman (.glb/.gltf) <span id="stHanuman" class="asset-status">Fallback rig</span></label>
+      <input type="file" id="fileHanuman" accept=".glb,.gltf" />
+    </div>
+    <div class="asset-row">
+      <label>Goddess Parvati (.glb/.gltf) <span id="stParvati" class="asset-status">Fallback rig</span></label>
+      <input type="file" id="fileParvati" accept=".glb,.gltf" />
+    </div>
+
+    <h3>External Audio Stems (Optional)</h3>
+    <div class="asset-row">
+      <label>Score / Ambience (.mp3/.wav) <span id="stScore" class="asset-status">Synth wind</span></label>
+      <input type="file" id="fileScore" accept="audio/*" />
+    </div>
+    <div class="asset-row">
+      <label>Hindi Dialogue Track (.mp3/.wav) <span id="stVoice" class="asset-status">None</span></label>
+      <input type="file" id="fileVoice" accept="audio/*" />
+    </div>
+    <div class="asset-row">
+      <label>Combat SFX Track (.mp3/.wav) <span id="stSfx" class="asset-status">Synth impacts</span></label>
+      <input type="file" id="fileSfx" accept="audio/*" />
+    </div>
+
+    <div class="drawer-note">
+      <strong>Asset Requirements:</strong> Load rigged humanoid GLBs (~1.8m tall, facing +Z, ground at Y=0). Included procedural rigs use articulated joints as fallback placeholders and swap cleanly when a GLB loads. <code>THREE.AnimationMixer</code> plays the first available animation clip.
+    </div>
+  </div>
+
+  <div class="subtitles" id="subBox">
+    <div class="sub-hi" id="subHi"></div>
+    <div class="sub-en" id="subEn"></div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <h1>The Incursion</h1>
+    <p>60-second deterministic DBZ-style 9-state 3D anime battle • Articulated rigs with <code>GLTFLoader</code> &amp; <code>AnimationMixer</code> support, destructible boulders, afterimages, golden-vs-cyan beam clash, colliding Earth, and WebM export.</p>
+    <button class="btn-play" id="startBtn">▶ Play 60s Battle</button>
+  </div>
+</div>
+
+<div class="controls">
+  <button id="playPauseBtn">Pause</button>
+  <button id="restartBtn">Restart</button>
+  <input type="range" id="scrubber" class="scrubber" min="0" max="60" step="0.02" value="0" />
+  <span class="time" id="timeDisplay">00:00 / 01:00</span>
+  <select id="speedSel" title="Playback speed">
+    <option value="0.25">0.25x</option>
+    <option value="0.5">0.5x</option>
+    <option value="1" selected>1x</option>
+    <option value="1.5">1.5x</option>
+    <option value="2">2x</option>
+  </select>
+  <button id="muteBtn">Audio: ON</button>
+  <button id="subToggleBtn">Subs: HI+EN</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const DURATION = 60.0;
+
+  // 9-state deterministic choreography timeline
+  const STATES = [
+    { id: 1, name: 'THE STANDOFF',              start: 0.0,  end: 7.0  },
+    { id: 2, name: 'FIRST EXCHANGE',            start: 7.0,  end: 13.0 },
+    { id: 3, name: 'TACTICAL COMBAT',           start: 13.0, end: 19.0 },
+    { id: 4, name: 'PSYCHOLOGICAL MOMENT',      start: 19.0, end: 25.0 },
+    { id: 5, name: 'HIGH-SPEED AERIAL COMBAT',  start: 25.0, end: 35.0 },
+    { id: 6, name: 'DIVINE POWER',              start: 35.0, end: 41.0 },
+    { id: 7, name: 'THE CLIMAX • BEAM CLASH',   start: 41.0, end: 50.0 },
+    { id: 8, name: 'SILENCE AFTER IMPACT',      start: 50.0, end: 55.0 },
+    { id: 9, name: 'FINAL STANDOFF',            start: 55.0, end: 60.0 }
+  ];
+
+  // Synchronized Hindi dialogue + English translation
+  const SUBTITLES = [
+    { start: 0.8,  end: 4.4,  hi: "यह प्रलय का संकेत है, हनुमान। इसे कोई नहीं रोक सकता।", en: "This is the sign of dissolution, Hanuman. None can stop it." },
+    { start: 4.6,  end: 6.8,  hi: "मैं कोशिश किए बिना पीछे नहीं हटूंगा, प्रभु।", en: "I will not step back without trying, Lord." },
+    { start: 19.4, end: 22.4, hi: "अद्भुत साहस है… पर क्या यह विधि से भी बड़ा है?", en: "Extraordinary courage… yet is it greater than destiny?" },
+    { start: 22.6, end: 24.8, hi: "संकल्प अगर अटूट हो, तो नियति भी मार्ग देती है।", en: "When resolve is unbreakable, even destiny yields a path." },
+    { start: 35.6, end: 39.8, hi: "तो देखो… ब्रह्मांड का भार क्या होता है!", en: "Then witness… the weight of the cosmos!" },
+    { start: 51.0, end: 54.6, hi: "स्वामी… उनकी शक्ति अब सीमाओं से परे है।", en: "Lord… his strength is now beyond all bounds." }
+  ];
+
+  // Impact timestamps for deterministic flash / shockwave / camera shake / SFX
+  const IMPACTS = [
+    { t: 9.2,  power: 0.85, pos: [2.1, 0.15, 0],  color: 0xffb85c, kind: 'ground' },
+    { t: 14.8, power: 0.6,  pos: [0.2, 2.0, 0],   color: 0x7fd4ff, kind: 'clash'  },
+    { t: 16.9, power: 0.7,  pos: [-0.9, 1.9, 0],  color: 0xffcf70, kind: 'clash'  },
+    { t: 28.4, power: 0.9,  pos: [0.0, 6.2, 0],   color: 0x7fd4ff, kind: 'aerial' },
+    { t: 32.2, power: 0.95, pos: [0.6, 4.8, 0],   color: 0xffb85c, kind: 'aerial' },
+    { t: 44.5, power: 1.45, pos: [0.0, 2.4, 0],   color: 0xfff0c4, kind: 'climax' }
+  ];
+
+  // Math helpers
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const env = (t, a, peak, b) => {
+    if (t <= a || t >= b) return 0;
+    return t < peak ? smooth((t - a) / (peak - a)) : smooth((b - t) / (b - peak));
+  };
+
+  // DOM refs
+  const canvas = document.getElementById('gl');
+  const stage = document.getElementById('stage');
+  const shotLabel = document.getElementById('shotLabel');
+  const impactFlash = document.getElementById('impactFlash');
+  const subBox = document.getElementById('subBox');
+  const subHi = document.getElementById('subHi');
+  const subEn = document.getElementById('subEn');
+  const scrubber = document.getElementById('scrubber');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const speedSel = document.getElementById('speedSel');
+  const muteBtn = document.getElementById('muteBtn');
+  const subToggleBtn = document.getElementById('subToggleBtn');
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const drawerBtn = document.getElementById('drawerBtn');
+  const drawer = document.getElementById('drawer');
+  const exportBtn = document.getElementById('exportBtn');
+
+  // Renderer (Android-optimized pixel ratio & shadows)
+  const renderer = new THREE.WebGLRenderer({
+    canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060c18);
+  scene.fog = new THREE.FogExp2(0x101d32, 0.011);
+
+  const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 460);
+
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    const w = Math.max(320, r.width);
+    const h = Math.max(180, r.height);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight(0x8bc6f2, 0x1a2232, 0.72);
+  scene.add(hemi);
+
+  const keySun = new THREE.DirectionalLight(0xffb86c, 2.75);
+  keySun.position.set(-28, 22, 18);
+  keySun.castShadow = true;
+  keySun.shadow.mapSize.set(1024, 1024);
+  keySun.shadow.camera.near = 2;
+  keySun.shadow.camera.far = 85;
+  keySun.shadow.camera.left = -24;
+  keySun.shadow.camera.right = 24;
+  keySun.shadow.camera.top = 22;
+  keySun.shadow.camera.bottom = -14;
+  keySun.shadow.bias = -0.0005;
+  scene.add(keySun);
+
+  const rimCool = new THREE.DirectionalLight(0x64b8ff, 1.9);
+  rimCool.position.set(24, 18, -28);
+  scene.add(rimCool);
+
+  const hanumanLight = new THREE.PointLight(0xffb24a, 0.5, 28);
+  const shivaLight = new THREE.PointLight(0x4fc3ff, 0.5, 28);
+  const clashLight = new THREE.PointLight(0xfff1cc, 0, 48);
+  scene.add(hanumanLight, shivaLight, clashLight);
+
+  // Procedural Canvas Textures
+  function makeCanvasTex(size, fn) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    fn(ctx, size);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  const groundTex = makeCanvasTex(512, (ctx, s) => {
+    ctx.fillStyle = '#32455b';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 650; i++) {
+      const x = Math.random() * s, y = Math.random() * s, r = 5 + Math.random() * 26;
+      ctx.fillStyle = Math.random() > 0.45 ? 'rgba(195,218,240,0.14)' : 'rgba(20,28,40,0.24)';
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  groundTex.repeat.set(8, 8);
+
+  const earthTex = makeCanvasTex(1024, (ctx, s) => {
+    const g = ctx.createLinearGradient(0, 0, 0, s);
+    g.addColorStop(0, '#d8e8f5');
+    g.addColorStop(0.22, '#244a70');
+    g.addColorStop(0.5, '#173452');
+    g.addColorStop(0.78, '#284f75');
+    g.addColorStop(1, '#dcebf7');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(148,116,84,0.55)' : 'rgba(72,102,78,0.5)';
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * s, 90 + Math.random() * (s - 180), 40 + Math.random() * 110, 18 + Math.random() * 48, Math.random(), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(245,250,255,0.34)';
+    for (let i = 0; i < 70; i++) {
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * s, Math.random() * s, 70 + Math.random() * 130, 8 + Math.random() * 20, 0.08, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
+  const furTex = makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#825138';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(175,118,74,0.28)' : 'rgba(65,36,22,0.32)';
+      ctx.fillRect(Math.random() * s, Math.random() * s, 2, 7 + Math.random() * 8);
+    }
+  });
+
+  const vibhutiTex = makeCanvasTex(256, (ctx, s) => {
+    ctx.fillStyle = '#4381b5';
+    ctx.fillRect(0, 0, s, s);
+    for (let i = 0; i < 500; i++) {
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(205,232,255,0.14)' : 'rgba(28,60,96,0.2)';
+      ctx.beginPath(); ctx.arc(Math.random() * s, Math.random() * s, 3 + Math.random() * 8, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  const crackTex = makeCanvasTex(512, (ctx, s) => {
+    ctx.clearRect(0, 0, s, s);
+    ctx.translate(s / 2, s / 2);
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      let rx = 0, ry = 0;
+      for (let k = 1; k <= 6; k++) {
+        rx += Math.cos(ang + (Math.random() - 0.5) * 0.35) * 35;
+        ry += Math.sin(ang + (Math.random() - 0.5) * 0.35) * 35;
+        ctx.lineTo(rx, ry);
+      }
+      ctx.strokeStyle = 'rgba(255,175,80,0.9)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(8,10,16,0.95)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+  });
+
+  // =========================================================================
+  // ENVIRONMENT: HIMALAYAN BATTLEFIELD, COLLIDING EARTH & DESTRUCTIBLE BOULDERS
+  // =========================================================================
+  const terrainGeo = new THREE.PlaneGeometry(180, 140, 72, 56);
+  terrainGeo.rotateX(-Math.PI / 2);
+  const tp = terrainGeo.attributes.position;
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i), z = tp.getZ(i);
+    const dist = Math.hypot(x, z);
+    const arenaFlat = smooth((dist - 10.5) / 13);
+    const ridge = Math.sin(x * 0.085) * 3.8 + Math.cos(z * 0.095) * 3.4 + Math.sin((x + z) * 0.16) * 1.5;
+    const backdrop = z < -18 ? (-18 - z) * 0.4 : 0;
+    tp.setY(i, (ridge + backdrop) * arenaFlat - (1 - arenaFlat) * 0.02);
+  }
+  terrainGeo.computeVertexNormals();
+  const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+    map: groundTex, roughness: 0.92, metalness: 0.05
+  }));
+  terrain.receiveShadow = true;
+  scene.add(terrain);
+
+  // Distant Himalayan peak silhouettes
+  const peakMat = new THREE.MeshStandardMaterial({ color: 0x152236, roughness: 0.96 });
+  for (let i = 0; i < 18; i++) {
+    const ang = (i / 18) * Math.PI * 1.4 - Math.PI * 1.2;
+    const rad = 60 + (i % 3) * 14;
+    const h = 26 + (i % 4) * 12;
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(14 + (i % 3) * 5, h, 6), peakMat);
+    cone.position.set(Math.cos(ang) * rad, h * 0.38 - 4, Math.sin(ang) * rad - 18);
+    cone.rotation.y = i * 0.7;
+    scene.add(cone);
+  }
+
+  // Colliding Earth + BackSide Atmosphere Halo
+  const earth = new THREE.Mesh(
+    new THREE.SphereGeometry(32, 48, 48),
+    new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.8, metalness: 0.06 })
+  );
+  earth.position.set(0, 48, -68);
+  earth.add(new THREE.Mesh(
+    new THREE.SphereGeometry(33.9, 40, 40),
+    new THREE.MeshBasicMaterial({ color: 0x74c6ff, transparent: true, opacity: 0.24, side: THREE.BackSide })
+  ));
+  scene.add(earth);
+
+  // Storm clouds
+  const clouds = [];
+  for (let i = 0; i < 16; i++) {
+    const cm = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, 9),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x263954 : 0x3b4d68, transparent: true, opacity: 0.24, depthWrite: false })
+    );
+    const ang = (i / 16) * Math.PI * 2;
+    cm.position.set(Math.cos(ang) * 44, 15 + (i % 4) * 4, Math.sin(ang) * 44 - 16);
+    cm.lookAt(0, 14, -10);
+    scene.add(cm);
+    clouds.push({ mesh: cm, ang, speed: 0.015 + (i % 3) * 0.008 });
+  }
+
+  // Twinkling stars
+  const starPos = new Float32Array(900 * 3);
+  for (let i = 0; i < 900; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 290;
+    starPos[i * 3 + 1] = 8 + Math.random() * 140;
+    starPos[i * 3 + 2] = -60 - Math.random() * 140;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.45, transparent: true, opacity: 0.85 });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  // Ground impact crack & climax crater decals
+  const groundCrack = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.5, 7.5),
+    new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, opacity: 0, depthWrite: false })
+  );
+  groundCrack.rotation.x = -Math.PI / 2;
+  groundCrack.position.set(2.1, 0.04, 0);
+  scene.add(groundCrack);
+
+  const climaxCrater = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 16),
+    new THREE.MeshBasicMaterial({ map: crackTex, transparent: true, opacity: 0, depthWrite: false })
+  );
+  climaxCrater.rotation.x = -Math.PI / 2;
+  climaxCrater.position.set(0, 0.05, 0);
+  scene.add(climaxCrater);
+
+  // Destructible boulders (shatter into gravity debris at exact timestamps)
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x2b394e, roughness: 0.88, metalness: 0.08 });
+  const sharedShardGeo = new THREE.DodecahedronGeometry(0.26, 0);
+  const boulderSpecs = [
+    { pos: [2.2, 0.85, -1.6], scale: [1.3, 1.0, 1.1], breakAt: 9.2 },
+    { pos: [-6.8, 1.1, -2.5], scale: [1.6, 1.2, 1.3], breakAt: 44.5 },
+    { pos: [6.8, 1.05, -2.2], scale: [1.5, 1.1, 1.4], breakAt: 44.5 },
+    { pos: [-3.2, 0.75, 4.2], scale: [1.1, 0.85, 1.0], breakAt: 44.5 },
+    { pos: [3.6, 0.7, 3.8], scale: [1.0, 0.8, 1.2], breakAt: 44.5 }
+  ];
+  const destructibles = boulderSpecs.map((spec, idx) => {
+    const whole = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), rockMat);
+    whole.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+    whole.scale.set(spec.scale[0], spec.scale[1], spec.scale[2]);
+    whole.castShadow = true;
+    whole.receiveShadow = true;
+    scene.add(whole);
+    const shards = [];
+    for (let k = 0; k < 7; k++) {
+      const m = new THREE.Mesh(sharedShardGeo, rockMat);
+      m.visible = false;
+      scene.add(m);
+      const a = (k / 7) * Math.PI * 2 + idx * 0.5;
+      shards.push({
+        mesh: m,
+        vx: Math.cos(a) * (3.2 + (k % 3) * 1.4),
+        vy: 3.4 + (k % 4) * 1.2,
+        vz: Math.sin(a) * (3.2 + (k % 3) * 1.4),
+        rot: k * 1.1 + idx
+      });
+    }
+    return { spec, whole, shards };
+  });
+
+  // Expanding shockwave rings
+  const shockRings = IMPACTS.map(imp => {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.78, 40),
+      new THREE.MeshBasicMaterial({ color: imp.color, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    m.position.set(imp.pos[0], Math.max(0.08, imp.pos[1]), imp.pos[2]);
+    if (imp.kind === 'ground') m.rotation.x = -Math.PI / 2;
+    scene.add(m);
+    return { mesh: m, imp };
+  });
+
+  // Weapon energy trails
+  function makeTrail(color) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) pts.push(new THREE.Vector3());
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending }));
+    scene.add(line);
+    return { line, pts };
+  }
+  const gadaTrail = makeTrail(0xffbf52);
+  const trishulTrail = makeTrail(0x52c8ff);
+
+  // Dash afterimage ghosts
+  function makeGhost(color) {
+    const g = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.32, 1.05, 6, 10),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    scene.add(g);
+    return g;
+  }
+  const hGhosts = [makeGhost(0xffb84d), makeGhost(0xff9c33)];
+  const sGhosts = [makeGhost(0x4cc4ff), makeGhost(0x2da8ff)];
+
+  // Divine aura cones (State 6 & 7)
+  const hAura = new THREE.Mesh(
+    new THREE.ConeGeometry(2.1, 13, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffb84d, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  const sAura = new THREE.Mesh(
+    new THREE.ConeGeometry(2.1, 13, 20, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x4cc4ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  scene.add(hAura, sAura);
+
+  // DBZ-style BEAM CLASH (State 7)
+  const beamGroup = new THREE.Group();
+  const hBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.5, 1, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffc65c, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  hBeam.rotation.z = Math.PI / 2;
+  const sBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.28, 1, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x4dc8ff, transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  sBeam.rotation.z = Math.PI / 2;
+  const pressureSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.15, 24, 24),
+    new THREE.MeshBasicMaterial({ color: 0xfff3cf, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  beamGroup.add(hBeam, sBeam, pressureSphere);
+  beamGroup.visible = false;
+  scene.add(beamGroup);
+
+  // Lightning arcs
+  const lightningLines = [];
+  for (let i = 0; i < 4; i++) {
+    const pts = [];
+    for (let k = 0; k < 8; k++) pts.push(new THREE.Vector3());
+    const l = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: i % 2 === 0 ? 0xffe49e : 0x9be2ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
+    );
+    scene.add(l);
+    lightningLines.push({ line: l, pts });
+  }
+
+  // Dust & rising plume particles
+  const DUST = 650;
+  const dustBase = new Float32Array(DUST * 3);
+  const dustPos = new Float32Array(DUST * 3);
+  for (let i = 0; i < DUST; i++) {
+    dustBase[i * 3] = (Math.random() - 0.5) * 44;
+    dustBase[i * 3 + 1] = Math.random() * 18;
+    dustBase[i * 3 + 2] = (Math.random() - 0.5) * 32;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xe6f2ff, size: 0.14, transparent: true, opacity: 0.65 })));
+
+  // =========================================================================
+  // ARTICULATED JOINT-BASED FALLBACK CHARACTER RIGS
+  // =========================================================================
+  function buildArticulatedRig(type) {
+    const isShiva = type === 'shiva';
+    const isHanuman = type === 'hanuman';
+    const isParvati = type === 'parvati';
+
+    const root = new THREE.Group();
+    const fallback = new THREE.Group();
+    root.add(fallback);
+
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: isShiva ? 0xffffff : (isHanuman ? 0xffffff : 0xdba584),
+      map: isShiva ? vibhutiTex : (isHanuman ? furTex : null),
+      roughness: isHanuman ? 0.72 : 0.54,
+      metalness: 0.04
+    });
+    const clothMat = new THREE.MeshStandardMaterial({
+      color: isShiva ? 0xd9922b : (isHanuman ? 0xd96114 : 0xa31b2d),
+      roughness: 0.78, metalness: 0.06
+    });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b450, roughness: 0.26, metalness: 0.86 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x151820, roughness: 0.9 });
+
+    fallback.scale.setScalar(isShiva ? 1.08 : (isHanuman ? 1.05 : 0.94));
+
+    const pelvis = new THREE.Group();
+    pelvis.position.y = 0.98;
+    fallback.add(pelvis);
+
+    const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.2 : 0.24, isParvati ? 0.26 : 0.22, 0.26, 14), clothMat);
+    waistMesh.castShadow = true;
+    pelvis.add(waistMesh);
+
+    if (isParvati) {
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.46, 1.0, 18), clothMat);
+      skirt.position.y = -0.42;
+      skirt.castShadow = true;
+      pelvis.add(skirt);
+    }
+
+    const spine = new THREE.Group();
+    spine.position.y = 0.13;
+    pelvis.add(spine);
+
+    const abs = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.18 : 0.23, isParvati ? 0.16 : 0.2, 0.28, 14), isParvati ? clothMat : skinMat);
+    abs.position.y = 0.14;
+    abs.castShadow = true;
+    spine.add(abs);
+
+    const chest = new THREE.Group();
+    chest.position.y = 0.28;
+    spine.add(chest);
+
+    const torsoW = isParvati ? 0.22 : 0.31;
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(torsoW, torsoW * 0.78, 0.38, 16), isParvati ? clothMat : skinMat);
+    torso.position.y = 0.19;
+    torso.scale.set(1.14, 1, 0.72);
+    torso.castShadow = true;
+    chest.add(torso);
+
+    // Pectoral & sacred thread / rudraksha detail
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(torsoW * 0.68, 0.025, 8, 18), isShiva ? new THREE.MeshStandardMaterial({ color: 0x5c3621, roughness: 0.9 }) : goldMat);
+    collar.rotation.x = Math.PI / 2 - 0.32;
+    collar.position.set(0, 0.32, 0.08);
+    chest.add(collar);
+
+    const neck = new THREE.Group();
+    neck.position.y = 0.39;
+    chest.add(neck);
+    const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.14, 10), skinMat);
+    neckMesh.position.y = 0.06;
+    neck.add(neckMesh);
+
+    const head = new THREE.Group();
+    head.position.y = 0.14;
+    neck.add(head);
+
+    const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 18), skinMat);
+    cranium.position.y = 0.14;
+    cranium.scale.set(0.92, 1.08, 0.98);
+    cranium.castShadow = true;
+    head.add(cranium);
+
+    if (isHanuman) {
+      const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.096, 14, 14), new THREE.MeshStandardMaterial({ color: 0x9b684b, roughness: 0.75 }));
+      muzzle.position.set(0, 0.09, 0.13);
+      muzzle.scale.set(1.06, 0.72, 0.86);
+      head.add(muzzle);
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.14, 12), goldMat);
+      crown.position.set(0, 0.29, 0);
+      head.add(crown);
+    }
+
+    let thirdEye = null;
+    if (isShiva) {
+      const jata = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), hairMat);
+      jata.position.set(0, 0.27, -0.04);
+      jata.scale.set(0.9, 1.15, 0.95);
+      head.add(jata);
+      const moon = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.015, 8, 14, Math.PI * 1.25), new THREE.MeshBasicMaterial({ color: 0xeaf6ff }));
+      moon.position.set(0.09, 0.30, 0.04);
+      moon.rotation.set(0, 0.3, 1.1);
+      head.add(moon);
+      thirdEye = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), new THREE.MeshBasicMaterial({ color: 0x8ae0ff }));
+      thirdEye.position.set(0, 0.18, 0.158);
+      thirdEye.scale.set(0.55, 1.2, 0.4);
+      head.add(thirdEye);
+    }
+
+    if (isParvati) {
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), hairMat);
+      hair.position.set(0, 0.17, -0.04);
+      head.add(hair);
+      const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.016, 8, 18, Math.PI), goldMat);
+      tiara.position.set(0, 0.23, 0.04);
+      tiara.rotation.x = 0.5;
+      head.add(tiara);
+    }
+
+    const eyeMat = new THREE.MeshBasicMaterial({ color: isShiva ? 0xd9f4ff : (isHanuman ? 0xffd27a : 0xfff5e6) });
+    [-0.056, 0.056].forEach(ex => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), eyeMat);
+      e.position.set(ex, 0.155, 0.145);
+      e.scale.set(1.2, 0.65, 0.5);
+      head.add(e);
+    });
+
+    function makeArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * (torsoW + 0.06), 0.33, 0);
+      chest.add(shoulder);
+      shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(isParvati ? 0.068 : 0.098, 10, 10), skinMat));
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.055 : 0.076, isParvati ? 0.048 : 0.064, 0.32, 10), skinMat);
+      upper.position.y = -0.17; upper.castShadow = true;
+      shoulder.add(upper);
+
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.33;
+      shoulder.add(elbow);
+      const fore = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.045 : 0.06, isParvati ? 0.036 : 0.045, 0.30, 10), skinMat);
+      fore.position.y = -0.15; fore.castShadow = true;
+      elbow.add(fore);
+
+      const hand = new THREE.Group();
+      hand.position.y = -0.31;
+      elbow.add(hand);
+      const palm = new THREE.Mesh(new THREE.SphereGeometry(isParvati ? 0.042 : 0.056, 8, 8), skinMat);
+      palm.scale.set(0.9, 1.25, 0.65);
+      hand.add(palm);
+
+      return { shoulder, elbow, hand };
+    }
+
+    const leftArm = makeArm(-1);
+    const rightArm = makeArm(1);
+
+    function makeLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.13, -0.06, 0);
+      pelvis.add(hip);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.078 : 0.10, isParvati ? 0.062 : 0.078, 0.44, 10), isParvati ? clothMat : skinMat);
+      thigh.position.y = -0.22; thigh.castShadow = true;
+      hip.add(thigh);
+
+      const knee = new THREE.Group();
+      knee.position.y = -0.45;
+      hip.add(knee);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(isParvati ? 0.058 : 0.074, isParvati ? 0.042 : 0.052, 0.44, 10), skinMat);
+      shin.position.y = -0.22; shin.castShadow = true;
+      knee.add(shin);
+
+      const foot = new THREE.Group();
+      foot.position.set(0, -0.45, 0.05);
+      knee.add(foot);
+      foot.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.22), skinMat));
+      return { hip, knee, foot };
+    }
+
+    const leftLeg = makeLeg(-1);
+    const rightLeg = makeLeg(1);
+
+    const weaponTip = new THREE.Object3D();
+    const tailSegs = [];
+
+    if (isHanuman) {
+      const gada = new THREE.Group();
+      gada.position.set(0, -0.02, 0.08);
+      gada.rotation.x = Math.PI / 2;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 1.35, 10), goldMat);
+      shaft.position.y = 0.55;
+      const headBulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), goldMat);
+      headBulb.position.y = 1.24;
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), goldMat);
+      fin.position.y = 1.48;
+      weaponTip.position.y = 1.32;
+      gada.add(shaft, headBulb, fin, weaponTip);
+      rightArm.hand.add(gada);
+
+      // 6-segment articulated tail
+      let parent = pelvis;
+      for (let i = 0; i < 6; i++) {
+        const seg = new THREE.Group();
+        seg.position.set(0, i === 0 ? -0.02 : 0.22, i === 0 ? -0.2 : 0);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.032 - i * 0.004, 0.036 - i * 0.004, 0.24, 8), skinMat);
+        m.position.y = 0.11;
+        seg.add(m);
+        parent.add(seg);
+        tailSegs.push(seg);
+        parent = seg;
+      }
+    }
+
+    if (isShiva) {
+      const trishul = new THREE.Group();
+      trishul.position.set(0, -0.02, 0.08);
+      trishul.rotation.x = Math.PI / 2;
+      const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 2.3, 10), goldMat);
+      staff.position.y = 0.9;
+      const sideMat = new THREE.MeshStandardMaterial({ color: 0x99e0ff, emissive: 0x2288cc, emissiveIntensity: 0.75, metalness: 0.8 });
+      const centerProng = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.48, 8), sideMat);
+      centerProng.position.y = 2.24;
+      const leftP = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.026, 0.42, 8), sideMat);
+      leftP.position.set(-0.18, 2.08, 0); leftP.rotation.z = 0.28;
+      const rightP = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.026, 0.42, 8), sideMat);
+      rightP.position.set(0.18, 2.08, 0); rightP.rotation.z = -0.28;
+      const base = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 8, 14, Math.PI), sideMat);
+      base.position.y = 1.98; base.rotation.z = Math.PI;
+      weaponTip.position.y = 2.35;
+      trishul.add(staff, centerProng, leftP, rightP, base, weaponTip);
+      rightArm.hand.add(trishul);
+    }
+
+    return {
+      type, root, fallback,
+      joints: { pelvis, spine, chest, neck, head, leftArm, rightArm, leftLeg, rightLeg, tailSegs, thirdEye },
+      weaponTip, glbModel: null, mixer: null, actions: []
+    };
+  }
+
+  const hanumanRig = buildArticulatedRig('hanuman');
+  const shivaRig = buildArticulatedRig('shiva');
+  const parvatiRig = buildArticulatedRig('parvati');
+  scene.add(hanumanRig.root, shivaRig.root, parvatiRig.root);
+
+  function resetPose(r) {
+    const j = r.joints;
+    j.pelvis.position.set(0, 0.98, 0);
+    j.pelvis.rotation.set(0, 0, 0);
+    j.spine.rotation.set(0, 0, 0);
+    j.chest.rotation.set(0, 0, 0);
+    j.neck.rotation.set(0, 0, 0);
+    j.head.rotation.set(0, 0, 0);
+    ['leftArm', 'rightArm'].forEach(k => {
+      j[k].shoulder.rotation.set(0, 0, 0);
+      j[k].elbow.rotation.set(0, 0, 0);
+      j[k].hand.rotation.set(0, 0, 0);
+    });
+    ['leftLeg', 'rightLeg'].forEach(k => {
+      j[k].hip.rotation.set(0, 0, 0);
+      j[k].knee.rotation.set(0, 0, 0);
+      j[k].foot.rotation.set(0, 0, 0);
+    });
+  }
+
+  function applyIdle(r, t, amp = 1) {
+    const j = r.joints;
+    j.chest.rotation.x += Math.sin(t * 2.2) * 0.035 * amp;
+    j.leftArm.shoulder.rotation.z = -0.14 - Math.sin(t * 1.9) * 0.03;
+    j.rightArm.shoulder.rotation.z = 0.14 + Math.sin(t * 1.9) * 0.03;
+    j.leftArm.elbow.rotation.x = -0.25;
+    j.rightArm.elbow.rotation.x = -0.25;
+    if (j.tailSegs.length) {
+      j.tailSegs.forEach((seg, i) => {
+        seg.rotation.x = -0.35 + Math.sin(t * 3.0 - i * 0.55) * 0.24 * amp;
+        seg.rotation.z = Math.cos(t * 2.4 - i * 0.45) * 0.13 * amp;
+      });
+    }
+  }
+
+  // =========================================================================
+  // AUDIO SYSTEM (Synthesized Fallback + Custom Uploaded Audio Stems)
+  // =========================================================================
+  let audioCtx = null, masterGain = null, destNode = null;
+  let muted = false;
+  const audioStems = { score: null, voice: null, sfx: null };
+  let lastImpactIdx = -1;
+
+  function initAudio() {
+    if (audioCtx) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = muted ? 0 : 0.48;
+      destNode = audioCtx.createMediaStreamDestination();
+      masterGain.connect(audioCtx.destination);
+      masterGain.connect(destNode);
+
+      const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const wind = audioCtx.createBufferSource();
+      wind.buffer = buf; wind.loop = true;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = 320; bp.Q.value = 2.4;
+      const wg = audioCtx.createGain(); wg.gain.value = 0.11;
+      wind.connect(bp).connect(wg).connect(masterGain);
+      wind.start();
+    } catch (err) {
+      console.warn('Web Audio unavailable:', err);
+    }
+  }
+
+  function triggerSynthImpact(power) {
+    if (!audioCtx || muted || audioStems.sfx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(125, now);
+      osc.frequency.exponentialRampToValueAtTime(26, now + 0.58);
+      g.gain.setValueAtTime(0.34 * power, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+      osc.connect(g).connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.72);
+    } catch (err) {}
+  }
+
+  function syncAudioStems(isPlaying, t, spd) {
+    Object.values(audioStems).forEach(el => {
+      if (!el) return;
+      el.muted = muted;
+      el.playbackRate = spd;
+      if (isPlaying) {
+        if (Math.abs(el.currentTime - t) > 0.35) el.currentTime = Math.min(t, el.duration || t);
+        if (el.paused) el.play().catch(() => {});
+      } else if (!el.paused) {
+        el.pause();
+      }
+    });
+  }
+
+  // =========================================================================
+  // DETERMINISTIC 9-STATE DBZ-STYLE CHOREOGRAPHY & CAMERA DIRECTOR
+  // =========================================================================
+  const tmpVec = new THREE.Vector3();
+
+  function updateTrail(trail, obj, active) {
+    trail.line.visible = active;
+    if (!active) return;
+    obj.getWorldPosition(tmpVec);
+    trail.pts.pop();
+    trail.pts.unshift(tmpVec.clone());
+    trail.line.geometry.setFromPoints(trail.pts);
+  }
+
+  function updateLightning(active, t, intensity, xA, xB, yMid) {
+    lightningLines.forEach(({ line, pts }, idx) => {
+      line.visible = active;
+      if (!active) return;
+      const seed = Math.floor(t * 24) * 13.7 + idx * 7.3;
+      for (let k = 0; k < pts.length; k++) {
+        const f = k / (pts.length - 1);
+        const jx = (Math.sin(seed + k * 5.1) * 0.45);
+        const jy = (Math.cos(seed + k * 6.3) * 0.85) * Math.sin(f * Math.PI);
+        const jz = (Math.sin(seed + k * 4.7) * 0.65) * Math.sin(f * Math.PI);
+        pts[k].set(lerp(xA, xB, f) + jx, yMid + jy, jz);
+      }
+      line.geometry.setFromPoints(pts);
+      line.material.opacity = clamp(intensity * (0.45 + 0.55 * Math.sin(t * 42 + idx)), 0, 0.95);
+    });
+  }
+
+  function getActiveState(t) {
+    return STATES.find(s => t >= s.start && t < s.end) || STATES[STATES.length - 1];
+  }
+
+  function applySceneAtTime(t) {
+    const st = getActiveState(t);
+    shotLabel.textContent = `STATE ${st.id} • ${st.name}`;
+
+    [hanumanRig, shivaRig, parvatiRig].forEach(r => {
+      resetPose(r);
+      applyIdle(r, t, st.id === 4 || st.id === 8 ? 0.6 : 1.0);
+    });
+
+    // World animation
+    earth.rotation.y = t * 0.036;
+    earth.position.y = 48 - (t / DURATION) * 6.5;
+    starMat.opacity = 0.65 + 0.25 * Math.sin(t * 1.4);
+    clouds.forEach(c => {
+      const a = c.ang + t * c.speed;
+      c.mesh.position.x = Math.cos(a) * 44;
+      c.mesh.position.z = Math.sin(a) * 44 - 16;
+      c.mesh.lookAt(0, 14, -10);
+    });
+
+    parvatiRig.root.position.set(0.5, 0.25, -11.5);
+    parvatiRig.root.rotation.y = 0;
+
+    hanumanLight.intensity = 0.55;
+    shivaLight.intensity = 0.55;
+    clashLight.intensity = 0;
+    hAura.material.opacity = 0;
+    sAura.material.opacity = 0;
+    beamGroup.visible = false;
+    hGhosts.forEach(g => g.material.opacity = 0);
+    sGhosts.forEach(g => g.material.opacity = 0);
+    if (shivaRig.joints.thirdEye) shivaRig.joints.thirdEye.scale.set(0.5, 0.8, 0.4);
+
+    let camPos = [0, 3.2, 13], camLook = [0, 1.8, 0], fov = 45;
+    let trailsActive = false, lightningActive = false, lIntensity = 0;
+
+    const hj = hanumanRig.joints, sj = shivaRig.joints, pj = parvatiRig.joints;
+
+    if (st.id === 1) {
+      const p = t / 7.0;
+      hanumanRig.root.position.set(-4.4, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(4.4, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+      hj.rightArm.shoulder.rotation.x = -0.35;
+      hj.rightArm.elbow.rotation.x = -0.7;
+      sj.rightArm.shoulder.rotation.x = -0.18;
+      sj.leftArm.elbow.rotation.x = -0.45;
+
+      if (t < 2.8) {
+        camPos = [lerp(-1.5, 0.5, p / 0.4), lerp(4.2, 2.8, p / 0.4), lerp(15.5, 11.5, p / 0.4)];
+        camLook = [0, 1.9, -1];
+      } else if (t < 5.0) {
+        camPos = [2.6, 2.0, 2.2];
+        camLook = [4.4, 1.78, 0];
+        fov = 34;
+      } else {
+        camPos = [-2.6, 1.9, 2.3];
+        camLook = [-4.4, 1.72, 0];
+        fov = 34;
+      }
+    } else if (st.id === 2) {
+      // FIRST EXCHANGE: dash with afterimages, overhead gada slam, Shiva sidestep
+      const lt = t - 7.0;
+      trailsActive = true;
+      const dash = smooth(lt / 2.0);
+      const strike = env(lt, 1.7, 2.2, 3.0);
+      const hx = lerp(-4.4, 1.1, dash);
+      const hy = Math.sin(dash * Math.PI) * 0.9;
+      hanumanRig.root.position.set(hx, hy, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      hj.spine.rotation.x = 0.28 * dash;
+      hj.rightArm.shoulder.rotation.x = lerp(-0.5, -2.5, env(lt, 1.1, 1.8, 2.2)) + strike * 2.2;
+      hj.leftLeg.knee.rotation.x = 0.45 * dash;
+
+      // Afterimage ghosts during dash
+      if (lt < 2.4) {
+        hGhosts.forEach((g, i) => {
+          g.position.set(hx - (i + 1) * 0.95, hy + 0.95, 0);
+          g.material.opacity = 0.36 - i * 0.12;
+        });
+      }
+
+      const dodge = smooth((lt - 1.9) / 0.45);
+      shivaRig.root.position.set(lerp(4.4, 5.1, dodge), 0, lerp(0, -1.4, dodge));
+      shivaRig.root.rotation.y = -Math.PI * 0.5 + 0.3 * dodge;
+      sj.spine.rotation.z = -0.25 * dodge;
+
+      camPos = [lerp(0.8, 2.8, lt / 6), lerp(2.6, 1.7, lt / 6), lerp(10.5, 7.6, lt / 6)];
+      camLook = [lerp(1.5, 2.2, lt / 6), 1.4, 0];
+    } else if (st.id === 3) {
+      // TACTICAL COMBAT: rapid punch/kick/weapon exchanges with recoil
+      const lt = t - 13.0;
+      trailsActive = true;
+      const beat1 = env(lt, 0.2, 1.8, 3.1);
+      const beat2 = env(lt, 2.9, 3.9, 5.3);
+      hanumanRig.root.position.set(lerp(1.1, -2.6, smooth(lt / 6)) + beat1 * 0.9 - beat2 * 0.5, 0, Math.sin(lt * 1.4) * 0.55);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(lerp(5.1, 2.4, smooth(lt / 3)) + beat2 * 1.0, 0, -Math.sin(lt * 1.2) * 0.45);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+
+      hj.rightArm.shoulder.rotation.x = -1.9 * beat1 + 0.5 * beat2;
+      hj.leftArm.shoulder.rotation.x = -1.5 * beat2;
+      hj.pelvis.rotation.y = 0.65 * beat1 - 0.55 * beat2;
+      sj.rightArm.shoulder.rotation.x = -1.55 * beat1 - 1.25 * beat2;
+      sj.leftArm.shoulder.rotation.x = -1.2 * beat1;
+      sj.spine.rotation.y = -0.45 * beat1 + 0.5 * beat2;
+
+      camPos = [Math.sin(lt * 0.55) * 6.5, 2.1, 8.0];
+      camLook = [0, 1.6, 0];
+    } else if (st.id === 4) {
+      // PSYCHOLOGICAL MOMENT
+      const lt = t - 19.0;
+      hanumanRig.root.position.set(-2.9, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(2.9, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+      hj.head.rotation.x = -0.06;
+      sj.head.rotation.x = 0.05;
+      if (shivaRig.joints.thirdEye) shivaRig.joints.thirdEye.scale.set(0.8, 1.2, 0.5);
+
+      if (lt < 3.0) {
+        camPos = [1.2, 1.85, 2.1]; camLook = [2.9, 1.78, 0]; fov = 30;
+      } else {
+        camPos = [-1.2, 1.8, 2.1]; camLook = [-2.9, 1.72, 0]; fov = 30;
+      }
+    } else if (st.id === 5) {
+      // HIGH-SPEED AERIAL COMBAT
+      const lt = t - 25.0;
+      trailsActive = true;
+      const arc = Math.sin((lt / 10) * Math.PI);
+      const orbit = lt * 0.95;
+      const hx = -Math.cos(orbit) * 2.9, hy = 1.6 + arc * 5.2, hz = Math.sin(orbit) * 1.4;
+      const sx = Math.cos(orbit) * 2.9, sy = 1.8 + arc * 4.8, sz = -Math.sin(orbit) * 1.4;
+      hanumanRig.root.position.set(hx, hy, hz);
+      shivaRig.root.position.set(sx, sy, sz);
+      hanumanRig.root.rotation.y = Math.atan2(sx - hx, sz - hz);
+      shivaRig.root.rotation.y = Math.atan2(hx - sx, hz - sz);
+
+      hGhosts.forEach((g, i) => {
+        const ao = orbit - (i + 1) * 0.22;
+        g.position.set(-Math.cos(ao) * 2.9, hy + 0.85, Math.sin(ao) * 1.4);
+        g.material.opacity = 0.28 - i * 0.1;
+      });
+      sGhosts.forEach((g, i) => {
+        const ao = orbit - (i + 1) * 0.22;
+        g.position.set(Math.cos(ao) * 2.9, sy + 0.85, -Math.sin(ao) * 1.4);
+        g.material.opacity = 0.28 - i * 0.1;
+      });
+
+      hj.spine.rotation.x = 0.35;
+      hj.rightArm.shoulder.rotation.x = -1.9 + Math.sin(lt * 7.5) * 0.8;
+      hj.leftLeg.knee.rotation.x = 0.7;
+      sj.rightArm.shoulder.rotation.x = -1.5 + Math.cos(lt * 7.0) * 0.75;
+      sj.rightLeg.knee.rotation.x = 0.55;
+
+      camPos = [Math.sin(lt * 0.45) * 9.5, 3.2 + arc * 4.0, 9.2];
+      camLook = [0, 1.8 + arc * 4.4, 0];
+      fov = 52;
+    } else if (st.id === 6) {
+      // DIVINE POWER: charging golden vs cyan auras + lightning
+      const lt = t - 35.0;
+      const p = smooth(lt / 6.0);
+      lightningActive = p > 0.3;
+      lIntensity = p;
+      hanumanRig.root.position.set(-4.6, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(4.6, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+
+      hj.rightArm.shoulder.rotation.x = -2.2 * p;
+      hj.leftArm.shoulder.rotation.x = -1.8 * p;
+      sj.rightArm.shoulder.rotation.x = -2.4 * p;
+      if (shivaRig.joints.thirdEye) shivaRig.joints.thirdEye.scale.set(0.95 + p * 0.65, 1.6 + p, 0.75);
+
+      hAura.position.set(-4.6, 6.0, 0);
+      sAura.position.set(4.6, 6.0, 0);
+      hAura.material.opacity = 0.14 + p * 0.42;
+      sAura.material.opacity = 0.14 + p * 0.42;
+      hanumanLight.intensity = 2.0 + p * 6.0;
+      shivaLight.intensity = 2.0 + p * 6.0;
+
+      camPos = [0, 2.2 + p * 1.4, 12.8 - p * 1.2];
+      camLook = [0, 2.3, 0];
+      fov = 48;
+    } else if (st.id === 7) {
+      // THE CLIMAX: DBZ-STYLE GOLDEN VS CYAN BEAM CLASH
+      const lt = t - 41.0;
+      trailsActive = true;
+      lightningActive = true;
+      lIntensity = 1.0;
+      hanumanRig.root.position.set(-5.0, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(5.0, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+
+      hj.rightArm.shoulder.rotation.x = -1.55;
+      hj.leftArm.shoulder.rotation.x = -1.55;
+      sj.rightArm.shoulder.rotation.x = -1.55;
+      sj.leftArm.shoulder.rotation.x = -1.55;
+
+      const clashX = Math.sin(lt * 2.1) * 1.15;
+      const beamOn = smooth(lt / 0.8) * (1 - smooth((lt - 7.6) / 1.4));
+      beamGroup.visible = beamOn > 0.02;
+      if (beamGroup.visible) {
+        const yB = 1.75;
+        const hLen = Math.max(0.2, clashX - (-4.2));
+        const sLen = Math.max(0.2, 4.2 - clashX);
+        hBeam.scale.set(1, hLen, 1);
+        hBeam.position.set(-4.2 + hLen / 2, yB, 0);
+        sBeam.scale.set(1, sLen, 1);
+        sBeam.position.set(clashX + sLen / 2, yB, 0);
+        const pulse = 1 + Math.sin(lt * 26) * 0.16 + env(lt, 3.0, 3.6, 5.2) * 0.65;
+        pressureSphere.position.set(clashX, yB, 0);
+        pressureSphere.scale.setScalar(pulse * beamOn);
+        clashLight.position.set(clashX, yB, 0);
+        clashLight.intensity = 14.0 * beamOn;
+      }
+      hanumanLight.intensity = 4.5;
+      shivaLight.intensity = 4.5;
+
+      camPos = [Math.sin(lt * 0.55) * 4.5, 2.5 + Math.cos(lt * 0.4) * 0.6, 11.8 - beamOn * 1.6];
+      camLook = [clashX * 0.4, 1.9, 0];
+      fov = 50;
+    } else if (st.id === 8) {
+      // SILENCE AFTER IMPACT
+      hanumanRig.root.position.set(-5.0, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      hj.pelvis.position.y = 0.72;
+      hj.spine.rotation.x = 0.36;
+      hj.rightLeg.knee.rotation.x = 1.05;
+      hj.leftLeg.knee.rotation.x = 0.85;
+
+      shivaRig.root.position.set(5.0, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+      sj.spine.rotation.x = 0.12;
+
+      pj.head.rotation.x = -0.1;
+      camPos = [0.6, 2.1, -6.5];
+      camLook = [0.5, 1.55, -11.5];
+      fov = 38;
+    } else {
+      // FINAL STANDOFF
+      const p = (t - 55.0) / 5.0;
+      hanumanRig.root.position.set(-4.8, 0, 0);
+      hanumanRig.root.rotation.y = Math.PI * 0.5;
+      shivaRig.root.position.set(4.8, 0, 0);
+      shivaRig.root.rotation.y = -Math.PI * 0.5;
+      camPos = [0, lerp(2.8, 6.2, p), lerp(11.5, 22.0, p)];
+      camLook = [0, lerp(1.9, 5.2, p), -12];
+      fov = 48;
+    }
+
+    // Ground cracks
+    groundCrack.material.opacity = t >= 9.2 ? clamp(1 - (t - 9.2) / 42, 0.28, 0.95) : 0;
+    climaxCrater.material.opacity = t >= 44.5 ? clamp((t - 44.5) / 0.8, 0, 0.95) : 0;
+
+    // Destructible boulders -> flying gravity shards
+    destructibles.forEach(({ spec, whole, shards }) => {
+      const dtB = t - spec.breakAt;
+      if (dtB < 0) {
+        whole.visible = true;
+        shards.forEach(s => { s.mesh.visible = false; });
+      } else {
+        whole.visible = false;
+        const sim = Math.min(dtB, 6.5);
+        shards.forEach(s => {
+          s.mesh.visible = true;
+          const x = spec.pos[0] + s.vx * sim;
+          const y = Math.max(0.16, spec.pos[1] + s.vy * sim - 4.9 * sim * sim);
+          const z = spec.pos[2] + s.vz * sim;
+          s.mesh.position.set(x, y, z);
+          s.mesh.rotation.set(sim * 2.2 + s.rot, sim * 1.6, 0);
+        });
+      }
+    });
+
+    // Shockwave rings & screen impact flash
+    let flashVal = 0, shake = 0;
+    shockRings.forEach(({ mesh, imp }) => {
+      const d = t - imp.t;
+      if (d >= 0 && d < 1.35) {
+        const k = d / 1.35;
+        mesh.scale.setScalar(1 + k * (imp.kind === 'climax' ? 24 : 11));
+        mesh.material.opacity = (1 - k) * 0.8;
+      } else {
+        mesh.material.opacity = 0;
+      }
+      if (d >= 0 && d < 0.24) {
+        flashVal = Math.max(flashVal, (1 - d / 0.24) * 0.65 * imp.power);
+        shake = Math.max(shake, (1 - d / 0.24) * 0.28 * imp.power);
+      }
+    });
+    impactFlash.style.opacity = String(clamp(flashVal, 0, 0.85));
+
+    // Lightning
+    updateLightning(lightningActive, t, lIntensity, -4.4, 4.4, 1.9);
+
+    // Dust
+    const da = dustGeo.attributes.position.array;
+    for (let i = 0; i < DUST; i++) {
+      da[i * 3] = ((dustBase[i * 3] + t * 2.4 + 22) % 44) - 22;
+      da[i * 3 + 1] = ((dustBase[i * 3 + 1] - t * 0.65 + 18) % 18);
+      da[i * 3 + 2] = dustBase[i * 3 + 2];
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+
+    hanumanLight.position.copy(hanumanRig.root.position).add(new THREE.Vector3(0, 2.2, 0));
+    shivaLight.position.copy(shivaRig.root.position).add(new THREE.Vector3(0, 2.2, 0));
+
+    updateTrail(gadaTrail, hanumanRig.weaponTip, trailsActive);
+    updateTrail(trishulTrail, shivaRig.weaponTip, trailsActive);
+
+    camera.position.set(
+      camPos[0] + (shake > 0 ? Math.sin(t * 95) * shake : 0),
+      camPos[1] + (shake > 0 ? Math.cos(t * 110) * shake : 0),
+      camPos[2]
+    );
+    camera.fov = fov;
+    camera.updateProjectionMatrix();
+    camera.lookAt(camLook[0], camLook[1], camLook[2]);
+  }
+
+  // =========================================================================
+  // GLB / GLTF MODEL LOADER + ANIMATION MIXER
+  // =========================================================================
+  function loadGLB(file, rig, statusEl) {
+    if (!file || !THREE.GLTFLoader) return;
+    const url = URL.createObjectURL(file);
+    statusEl.textContent = 'Loading…';
+    statusEl.className = 'asset-status';
+    new THREE.GLTFLoader().load(url, gltf => {
+      if (rig.glbModel) rig.root.remove(rig.glbModel);
+      rig.fallback.visible = false;
+      rig.glbModel = gltf.scene;
+      rig.glbModel.traverse(n => { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
+      rig.root.add(rig.glbModel);
+      if (gltf.animations && gltf.animations.length) {
+        rig.mixer = new THREE.AnimationMixer(rig.glbModel);
+        rig.mixer.clipAction(gltf.animations[0]).play();
+        rig.actions = gltf.animations;
+      }
+      statusEl.textContent = 'GLB Loaded';
+      statusEl.className = 'asset-status ok';
+      URL.revokeObjectURL(url);
+    }, undefined, () => {
+      rig.fallback.visible = true;
+      statusEl.textContent = 'Load failed';
+      statusEl.className = 'asset-status err';
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  document.getElementById('fileShiva').addEventListener('change', e => loadGLB(e.target.files[0], shivaRig, document.getElementById('stShiva')));
+  document.getElementById('fileHanuman').addEventListener('change', e => loadGLB(e.target.files[0], hanumanRig, document.getElementById('stHanuman')));
+  document.getElementById('fileParvati').addEventListener('change', e => loadGLB(e.target.files[0], parvatiRig, document.getElementById('stParvati')));
+
+  function loadAudioStem(file, key, statusEl) {
+    if (!file) return;
+    const el = new Audio(URL.createObjectURL(file));
+    el.preload = 'auto';
+    audioStems[key] = el;
+    statusEl.textContent = 'Loaded';
+    statusEl.className = 'asset-status ok';
+  }
+  document.getElementById('fileScore').addEventListener('change', e => loadAudioStem(e.target.files[0], 'score', document.getElementById('stScore')));
+  document.getElementById('fileVoice').addEventListener('change', e => loadAudioStem(e.target.files[0], 'voice', document.getElementById('stVoice')));
+  document.getElementById('fileSfx').addEventListener('change', e => loadAudioStem(e.target.files[0], 'sfx', document.getElementById('stSfx')));
+
+  // =========================================================================
+  // PLAYBACK LOOP, SUBTITLES, CONTROLS & WEBM EXPORT
+  // =========================================================================
+  let currentTime = 0, playing = false, speed = 1, subMode = 2;
+  let lastNow = performance.now(), mediaRecorder = null, recordedChunks = [];
+
+  function fmt(s) {
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  }
+
+  function updateSubtitles(t) {
+    if (subMode === 0) { subBox.style.opacity = '0'; return; }
+    const a = SUBTITLES.find(s => t >= s.start && t <= s.end);
+    if (a) {
+      subHi.textContent = a.hi;
+      subEn.textContent = subMode === 2 ? a.en : '';
+      subBox.style.opacity = '1';
+    } else {
+      subBox.style.opacity = '0';
+    }
+  }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+
+    if (playing) {
+      // Controlled slow-motion dip right at the climax impact (44.3s - 45.1s)
+      const slowMo = (currentTime > 44.3 && currentTime < 45.1) ? 0.42 : 1.0;
+      currentTime += dt * speed * slowMo;
+      if (currentTime >= DURATION) {
+        currentTime = DURATION;
+        playing = false;
+        playPauseBtn.textContent = 'Play';
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+      }
+      scrubber.value = currentTime;
+
+      IMPACTS.forEach((imp, idx) => {
+        if (currentTime >= imp.t && currentTime < imp.t + 0.18 && lastImpactIdx !== idx) {
+          lastImpactIdx = idx;
+          triggerSynthImpact(imp.power);
+        }
+      });
+    }
+
+    [shivaRig, hanumanRig, parvatiRig].forEach(r => {
+      if (r.mixer && playing) r.mixer.update(dt * speed);
+    });
+
+    syncAudioStems(playing, currentTime, speed);
+    timeDisplay.textContent = `${fmt(currentTime)} / 01:00`;
+    updateSubtitles(currentTime);
+    applySceneAtTime(currentTime);
+    renderer.render(scene, camera);
+  }
+
+  startBtn.addEventListener('click', () => {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    startOverlay.classList.add('hidden');
+    playing = true;
+    playPauseBtn.textContent = 'Pause';
+  });
+
+  playPauseBtn.addEventListener('click', () => {
+    initAudio();
+    if (currentTime >= DURATION) { currentTime = 0; lastImpactIdx = -1; }
+    playing = !playing;
+    playPauseBtn.textContent = playing ? 'Pause' : 'Play';
+  });
+
+  restartBtn.addEventListener('click', () => {
+    initAudio();
+    currentTime = 0; lastImpactIdx = -1; playing = true;
+    playPauseBtn.textContent = 'Pause';
+  });
+
+  scrubber.addEventListener('input', e => {
+    currentTime = parseFloat(e.target.value);
+    lastImpactIdx = -1;
+  });
+
+  speedSel.addEventListener('change', e => { speed = parseFloat(e.target.value); });
+
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    if (masterGain) masterGain.gain.value = muted ? 0 : 0.48;
+    muteBtn.textContent = `Audio: ${muted ? 'OFF' : 'ON'}`;
+  });
+
+  subToggleBtn.addEventListener('click', () => {
+    subMode = (subMode + 2) % 3;
+    subToggleBtn.textContent = subMode === 2 ? 'Subs: HI+EN' : (subMode === 1 ? 'Subs: HI' : 'Subs: OFF');
+  });
+
+  drawerBtn.addEventListener('click', () => drawer.classList.toggle('open'));
+
+  exportBtn.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      return;
+    }
+    initAudio();
+    const stream = canvas.captureStream(30);
+    if (destNode) destNode.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    recordedChunks = [];
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    mediaRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
+      a.download = 'the-incursion-hanuman-vs-shiva.webm';
+      a.click();
+      exportBtn.textContent = 'Export WebM';
+      exportBtn.classList.remove('rec');
+    };
+    mediaRecorder.start();
+    exportBtn.textContent = 'Stop & Save';
+    exportBtn.classList.add('rec');
+    if (!playing) {
+      currentTime = 0; lastImpactIdx = -1;
+      startOverlay.classList.add('hidden');
+      playing = true;
+      playPauseBtn.textContent = 'Pause';
+    }
+  });
+
+  window.onload = function () {
+    applySceneAtTime(0);
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>

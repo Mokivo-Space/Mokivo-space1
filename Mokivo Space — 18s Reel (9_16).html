@@ -1,0 +1,341 @@
+<!-- ... existing code ... -->
+  <!-- Timeline Scrubber -->
+  <div class="flex items-center gap-3 px-0.5">
+    <input id="seek" type="range" min="0" max="18" step="0.02" value="0.90" aria-label="Seek timeline" class="flex-1 h-1.5 rounded-full">
+    <span id="clock" class="text-[11px] font-medium tabular-nums text-[#f4f1ea]/65 min-w-[74px] text-right">00.9 / 18.0</span>
+  </div>
+<!-- ... existing code ... -->
+  // 6 Connected Narrative Scenes with zero duplicate headline/caption phrasing
+  const scenes = [
+    {
+      a: 0, b: 3, tag: '01 · ATTENTION',
+      h1: 'INVISIBLE', h2: 'ONLINE?',
+      caps: [
+        { t0: 0.0, t1: 1.5, text: 'STUCK AT', hi: '12 VIEWS?', col: C.red },
+        { t0: 1.5, t1: 3.0, text: 'AND ZERO', hi: 'WALK-INS.', col: C.champagne }
+      ],
+      vo: 'Agra business owners—still posting for twelve views and zero leads?'
+    },
+    {
+      a: 3, b: 6, tag: '02 · CONTENT',
+      h1: 'CONTENT THAT', h2: 'STOPS SCROLLS.',
+      caps: [
+        { t0: 3.0, t1: 4.5, text: 'CRAFTED FOR', hi: 'LOCAL REACH', col: C.champagne },
+        { t0: 4.5, t1: 6.0, text: 'BUILT TO', hi: 'GET SAVED', col: C.emerald }
+      ],
+      vo: 'We build scroll-stopping Reels and social content that actually gets noticed.'
+    },
+    {
+      a: 6, b: 9, tag: '03 · PRODUCTION',
+      h1: 'RAW SHOOT TO', h2: 'COMMERCIAL.',
+      caps: [
+        { t0: 6.0, t1: 7.5, text: 'ON-LOCATION', hi: 'CINEMA LIGHTING', col: C.champagne },
+        { t0: 7.5, t1: 9.0, text: 'COLOR-GRADED', hi: 'TO PERFORM', col: C.emerald }
+      ],
+      vo: 'On-location shoots, pro editing, and full page management.'
+    },
+    {
+      a: 9, b: 12, tag: '04 · DISCOVERY',
+      h1: 'FOUND FIRST', h2: 'ON MAPS.',
+      caps: [
+        { t0: 9.0, t1: 10.5, text: 'OWN YOUR', hi: 'GOOGLE PROFILE', col: C.emerald },
+        { t0: 10.5, t1: 12.0, text: 'EARN MORE', hi: '5-STAR TRUST', col: C.champagne }
+      ],
+      vo: 'Own Google Maps with your Business Profile and review setup.'
+    },
+    {
+      a: 12, b: 15, tag: '05 · CONVERSION',
+      h1: 'CLICKS INTO', h2: 'CLIENTS.',
+      caps: [
+        { t0: 12.0, t1: 13.5, text: 'RESPONSIVE', hi: 'BUSINESS SITES', col: C.champagne },
+        { t0: 13.5, t1: 15.0, text: 'TARGETED ADS,', hi: 'REAL LEADS', col: C.emerald }
+      ],
+      vo: 'Custom websites and targeted ads built to turn clicks into enquiries.'
+    },
+    {
+      a: 15, b: 18, tag: '06 · MOKIVO SPACE',
+      h1: 'MOKIVO SPACE', h2: 'AGRA · INDIA',
+      caps: [
+        { t0: 15.0, t1: 18.0, text: 'COMMENT GROW', hi: 'FOR DETAILS', col: C.champagne }
+      ],
+      vo: 'Mokivo Space. Agra, India. Comment GROW for details.'
+    }
+  ];
+<!-- ... existing code ... -->
+  // SCENE 1 (x = 0): ATTENTION — Realistic Agra local-business Instagram Reel UI close-up
+  const g0 = new THREE.Group();
+  const phone = new THREE.Mesh(new THREE.BoxGeometry(2.28, 4.5, 0.22), matTitanium);
+  const phoneFace = new THREE.Mesh(new THREE.PlaneGeometry(2.08, 4.24), new THREE.MeshBasicMaterial({
+    map: makeTex((c, w, h) => {
+      c.fillStyle = '#0c0d12'; c.fillRect(0, 0, w, h);
+      // Top IG profile bar
+      c.fillStyle = '#c8b08a'; c.beginPath(); c.arc(54, 62, 22, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#f4f1ea'; c.font = '700 22px "Space Grotesk", sans-serif'; c.fillText('agra_local_brand', 90, 58);
+      c.fillStyle = 'rgba(244,241,234,0.5)'; c.font = '500 18px Inter, sans-serif'; c.fillText('Agra, India · Reel', 90, 82);
+      // Dark muted reel visual frame
+      c.fillStyle = '#151821'; c.fillRect(28, 108, w - 56, 320);
+      // Side engagement icons (heart, comment, share)
+      const ix = w - 68;
+      c.fillStyle = 'rgba(244,241,234,0.75)';
+      c.font = '700 32px Inter, sans-serif';
+      c.fillText('♡', ix - 10, 210);
+      c.font = '500 18px Inter, sans-serif'; c.fillText('0', ix - 2, 232);
+      c.font = '700 28px Inter, sans-serif'; c.fillText('◯', ix - 10, 290);
+      c.font = '500 18px Inter, sans-serif'; c.fillText('0', ix - 2, 312);
+      c.font = '700 28px Inter, sans-serif'; c.fillText('↗', ix - 10, 370);
+      // Views counter inside dark frame
+      c.fillStyle = '#f4f1ea'; c.font = '700 112px "Space Grotesk", sans-serif'; c.fillText('12', 48, 285);
+      c.fillStyle = '#c8b08a'; c.font = '700 24px "Space Grotesk", sans-serif'; c.fillText('VIEWS', 52, 324);
+      // Flatlined red engagement graph
+      c.strokeStyle = 'rgba(244,241,234,0.12)'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(40, 500); c.lineTo(w - 40, 500); c.stroke();
+      c.beginPath(); c.moveTo(40, 560); c.lineTo(w - 40, 560); c.stroke();
+      c.strokeStyle = '#e05a54'; c.lineWidth = 7;
+      c.beginPath(); c.moveTo(40, 540); c.lineTo(150, 546); c.lineTo(290, 554); c.lineTo(w - 40, 558); c.stroke();
+      c.fillStyle = '#e05a54'; c.beginPath(); c.arc(w - 40, 558, 9, 0, Math.PI * 2); c.fill();
+      // Stark 0 Customer Enquiries alert card
+      c.fillStyle = 'rgba(224,90,84,0.16)'; c.fillRect(36, 620, w - 72, 165);
+      c.strokeStyle = 'rgba(224,90,84,0.55)'; c.lineWidth = 3; c.strokeRect(36, 620, w - 72, 165);
+      c.fillStyle = '#e05a54'; c.font = '700 84px "Space Grotesk", sans-serif'; c.fillText('0', 64, 718);
+      c.fillStyle = '#f4f1ea'; c.font = '700 26px "Space Grotesk", sans-serif'; c.fillText('CUSTOMER', 142, 688);
+      c.fillText('ENQUIRIES', 142, 722);
+      c.fillStyle = 'rgba(244,241,234,0.55)'; c.font = '500 21px Inter, sans-serif'; c.fillText('Low hook · Zero trust · No leads', 44, 836);
+    })
+  }));
+  phoneFace.position.z = 0.115;
+  g0.add(phone, phoneFace);
+  groups.push(g0);
+
+  // SCENE 2 (x = 10): CONTENT — 3 distinctly composed vertical Reel examples
+  const g1 = new THREE.Group();
+  const reelConfigs = [
+    {
+      label: 'CAFE · 84K', acc: '#c8b08a',
+      drawArt: (c, w, h) => {
+        const gr = c.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, '#2a1d12'); gr.addColorStop(1, '#0d0a08');
+        c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        // Coffee pour & cup silhouette
+        c.strokeStyle = 'rgba(200,176,138,0.45)'; c.lineWidth = 8;
+        c.beginPath(); c.moveTo(w / 2 - 42, 260); c.bezierCurveTo(w / 2 - 60, 200, w / 2 - 20, 170, w / 2 - 36, 110); c.stroke();
+        c.beginPath(); c.moveTo(w / 2 + 24, 260); c.bezierCurveTo(w / 2 + 8, 195, w / 2 + 48, 165, w / 2 + 30, 105); c.stroke();
+        c.fillStyle = '#c8b08a'; c.beginPath(); c.roundRect(w / 2 - 96, 300, 192, 190, [14, 14, 72, 72]); c.fill();
+        c.strokeStyle = '#c8b08a'; c.lineWidth = 14; c.beginPath(); c.arc(w / 2 + 96, 390, 42, -Math.PI / 2, Math.PI / 2); c.stroke();
+        c.fillStyle = '#2a1d12'; c.fillRect(w / 2 - 74, 326, 148, 18);
+        c.fillStyle = 'rgba(200,176,138,0.22)'; c.fillRect(42, 70, 150, 44);
+        c.fillStyle = '#c8b08a'; c.font = '700 22px "Space Grotesk", sans-serif'; c.fillText('HOT POUR', 60, 99);
+      }
+    },
+    {
+      label: 'SALON · 142K', acc: '#2b9e70',
+      drawArt: (c, w, h) => {
+        const gr = c.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, '#0f2b22'); gr.addColorStop(1, '#080e0c');
+        c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        // Sleek studio arch + play button + stats
+        c.strokeStyle = 'rgba(43,158,112,0.55)'; c.lineWidth = 6;
+        c.beginPath(); c.arc(w / 2, 340, 140, Math.PI, 0); c.lineTo(w / 2 + 140, 560); c.lineTo(w / 2 - 140, 560); c.closePath(); c.stroke();
+        c.fillStyle = '#2b9e70'; c.beginPath(); c.arc(w / 2, 360, 62, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#080e0c'; c.beginPath(); c.moveTo(w / 2 - 16, 334); c.lineTo(w / 2 + 28, 360); c.lineTo(w / 2 - 16, 386); c.closePath(); c.fill();
+        c.fillStyle = 'rgba(244,241,234,0.85)'; c.font = '600 24px Inter, sans-serif';
+        c.fillText('♡ 9.4K   ◯ 418   ↗ 2.1K', 78, 635);
+      }
+    },
+    {
+      label: 'BOUTIQUE · 61K', acc: '#f4f1ea',
+      drawArt: (c, w, h) => {
+        const gr = c.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, '#22242e'); gr.addColorStop(1, '#0c0d12');
+        c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        // Minimalist editorial fashion silhouette & tag overlay
+        c.fillStyle = 'rgba(244,241,234,0.12)';
+        c.beginPath(); c.arc(w / 2, 210, 44, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(w / 2 - 80, 275); c.lineTo(w / 2 + 80, 275); c.lineTo(w / 2 + 135, 580); c.lineTo(w / 2 - 135, 580); c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(244,241,234,0.65)'; c.lineWidth = 3; c.strokeRect(48, 70, 210, 48);
+        c.fillStyle = '#f4f1ea'; c.font = '700 22px "Space Grotesk", sans-serif'; c.fillText('NEW COLLECTION', 66, 102);
+      }
+    }
+  ];
+  const reels = reelConfigs.map((d, i) => {
+    const r = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.7, 0.09), i === 1 ? matChampagne : matTitanium);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.54), new THREE.MeshBasicMaterial({
+      map: makeTex((c, w, h) => {
+        d.drawArt(c, w, h);
+        c.fillStyle = 'rgba(10,11,14,0.78)'; c.fillRect(0, h - 190, w, 190);
+        c.fillStyle = '#f4f1ea'; c.font = '700 38px "Space Grotesk", sans-serif'; c.fillText(d.label, 40, h - 118);
+        c.fillStyle = 'rgba(255,255,255,0.2)'; c.fillRect(40, h - 68, w - 80, 10);
+        c.fillStyle = d.acc; c.fillRect(40, h - 68, (w - 80) * (i === 1 ? 0.78 : i === 0 ? 0.56 : 0.42), 10);
+      })
+    }));
+    face.position.z = 0.05;
+    r.add(frame, face);
+    r.position.set((i - 1) * 1.65, i === 1 ? 0.15 : -0.15, i === 1 ? 0.6 : -0.35);
+    g1.add(r);
+    return r;
+  });
+  groups.push(g1);
+
+  // SCENE 3 (x = 20): PRODUCTION — Split-screen RAW LOG FOOTAGE vs COLOR-GRADED AD + NLE Timeline
+  const g2 = new THREE.Group();
+  const prodSlab = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.35, 0.12), matTitanium);
+  const prodFace = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 2.18), new THREE.MeshBasicMaterial({
+    map: makeTex((c, w, h) => {
+      c.fillStyle = '#0e1015'; c.fillRect(0, 0, w, h);
+      const half = (w - 56) / 2;
+      // Left: Desaturated RAW LOG FOOTAGE
+      c.fillStyle = '#2d3036'; c.fillRect(28, 28, half, 224);
+      c.strokeStyle = 'rgba(244,241,234,0.45)'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(46, 86); c.lineTo(46, 54); c.lineTo(78, 54); c.stroke();
+      c.beginPath(); c.moveTo(28 + half - 18, 226); c.lineTo(28 + half - 18, 200); c.stroke();
+      c.fillStyle = 'rgba(244,241,234,0.68)'; c.font = '700 20px "Space Grotesk", sans-serif';
+      c.fillText('RAW LOG FOOTAGE', 46, 224);
+      // Right: Warm Champagne / Emerald COLOR-GRADED AD
+      const rg = c.createLinearGradient(28 + half, 28, w - 28, 252);
+      rg.addColorStop(0, '#18362c'); rg.addColorStop(1, '#3d301d');
+      c.fillStyle = rg; c.fillRect(28 + half, 28, half, 224);
+      c.strokeStyle = '#c8b08a'; c.lineWidth = 4; c.strokeRect(28 + half + 14, 48, half - 28, 146);
+      c.fillStyle = '#c8b08a'; c.font = '700 20px "Space Grotesk", sans-serif';
+      c.fillText('COLOR-GRADED AD', 46 + half, 224);
+      // Animated vertical wipe divider
+      c.fillStyle = '#f4f1ea'; c.fillRect(28 + half - 3, 24, 6, 232);
+      c.beginPath(); c.arc(28 + half, 140, 14, 0, Math.PI * 2); c.fill();
+      // Multi-track NLE audio/video timeline strips
+      c.fillStyle = '#c8b08a'; c.fillRect(28, 280, w - 56, 36);
+      c.fillStyle = '#2b9e70'; c.fillRect(28, 328, (w - 56) * 0.78, 36);
+      c.fillStyle = 'rgba(244,241,234,0.22)'; c.fillRect(28, 376, w - 56, 28);
+      // Audio waveform ticks
+      c.fillStyle = '#c8b08a';
+      for (let i = 0; i < 42; i++) {
+        const bh = 6 + (i % 5) * 4;
+        c.fillRect(36 + i * 13.5, 390 - bh / 2, 5, bh);
+      }
+      // Playhead line
+      c.fillStyle = '#f4f1ea'; c.fillRect(w * 0.54, 270, 4, 146);
+    }, 640, 440)
+  }));
+  prodFace.position.z = 0.065;
+  prodSlab.add(prodFace);
+  g2.add(prodSlab);
+  groups.push(g2);
+
+  // SCENE 4 (x = 30): DISCOVERY — Matte ivory Google Maps plinth + emerald pin + Business Profile & labeled Review Card
+  const g3 = new THREE.Group();
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 2.8), matIvory);
+  plinth.position.y = -0.85;
+  g3.add(plinth);
+  for (let i = -1; i <= 1; i++) {
+    const road = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.02, 0.14), matTitanium);
+    road.position.set(0, -0.73, i * 0.72);
+    g3.add(road);
+  }
+  const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.4, 24, 24), matEmerald);
+  const pinStem = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.85, 20), matEmerald);
+  pinStem.rotation.x = Math.PI;
+  pinHead.position.set(-0.65, 0.45, 0);
+  pinStem.position.set(-0.65, -0.15, 0);
+  g3.add(pinHead, pinStem);
+
+  const reviewCard = new THREE.Mesh(new THREE.BoxGeometry(1.85, 2.0, 0.08), matIvory);
+  const reviewFace = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 1.86), new THREE.MeshBasicMaterial({
+    map: makeTex((c, w, h) => {
+      c.fillStyle = '#f4f1ea'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#2b9e70'; c.font = '700 26px "Space Grotesk", sans-serif'; c.fillText('GOOGLE PROFILE', 40, 72);
+      c.fillStyle = '#111318'; c.font = '700 66px "Space Grotesk", sans-serif'; c.fillText('4.9', 40, 168);
+      c.fillStyle = '#c8b08a'; c.font = '700 40px "Space Grotesk", sans-serif'; c.fillText('★ ★ ★ ★ ★', 150, 162);
+      c.fillStyle = '#111318'; c.font = '600 25px Inter, sans-serif';
+      c.fillText('Open Now · Agra', 40, 224);
+      c.fillStyle = 'rgba(17,19,24,0.08)'; c.fillRect(40, 258, w - 80, 108);
+      c.fillStyle = '#111318'; c.font = '600 23px Inter, sans-serif';
+      c.fillText('Top Local Result', 62, 304); c.fillText('Verified Business Profile', 62, 340);
+      c.fillStyle = '#2b9e70'; c.fillRect(40, 396, w - 80, 74);
+      c.fillStyle = '#0a0b0e'; c.font = '700 25px "Space Grotesk", sans-serif'; c.fillText('LEAVE A REVIEW', 84, 442);
+    }, 460, 520)
+  }));
+  reviewFace.position.z = 0.045;
+  reviewCard.add(reviewFace);
+  reviewCard.position.set(0.95, 0.25, 0.4);
+  reviewCard.rotation.y = -0.22;
+  g3.add(reviewCard);
+  groups.push(g3);
+
+  // SCENE 5 (x = 40): CONVERSION — Dark-mode Website Slab + incoming WhatsApp/Call notification + emerald bars
+  const g4 = new THREE.Group();
+  const webSlab = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.25, 0.1), matObsidian);
+  const webFace = new THREE.Mesh(new THREE.PlaneGeometry(3.42, 2.1), new THREE.MeshBasicMaterial({
+    map: makeTex((c, w, h) => {
+      c.fillStyle = '#101218'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#1a1d26'; c.fillRect(0, 0, w, 48);
+      c.fillStyle = '#c8b08a'; c.fillRect(30, 18, 120, 12);
+      c.fillStyle = '#f4f1ea'; c.font = '700 44px "Space Grotesk", sans-serif'; c.fillText('YOUR BUSINESS', 32, 128);
+      c.fillStyle = '#2b9e70'; c.fillRect(32, 158, 224, 54);
+      c.fillStyle = '#0a0b0e'; c.font = '700 24px "Space Grotesk", sans-serif'; c.fillText('BOOK NOW →', 60, 194);
+      // Live incoming notification banner
+      c.fillStyle = 'rgba(43,158,112,0.18)'; c.fillRect(32, 246, w - 64, 114);
+      c.strokeStyle = '#2b9e70'; c.lineWidth = 3; c.strokeRect(32, 246, w - 64, 114);
+      c.fillStyle = '#2b9e70'; c.font = '700 26px "Space Grotesk", sans-serif'; c.fillText('✓ New Enquiry Received', 56, 294);
+      c.fillStyle = 'rgba(244,241,234,0.8)'; c.font = '500 23px Inter, sans-serif'; c.fillText('WhatsApp / Call · Just now', 56, 332);
+    }, 640, 400)
+  }));
+  webFace.position.z = 0.055;
+  webSlab.add(webFace);
+  webSlab.position.y = 0.55;
+  g4.add(webSlab);
+  const bars = [0.75, 1.25, 1.85, 2.45].map((bh, i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1, 0.42), i === 3 ? matEmerald : matChampagne);
+    b.position.set(-1.05 + i * 0.7, -1.25, 0.75);
+    b.userData.targetH = bh;
+    g4.add(b);
+    return b;
+  });
+  groups.push(g4);
+
+  // SCENE 6 (x = 50): MOKIVO SPACE — Complete lit champagne-framed monolith brand lockup
+  const g5 = new THREE.Group();
+  const mono = new THREE.Mesh(new THREE.BoxGeometry(2.58, 3.6, 0.32), matChampagne);
+  const inner = new THREE.Mesh(new THREE.BoxGeometry(2.26, 3.28, 0.36), matObsidian);
+  const brandFace = new THREE.Mesh(new THREE.PlaneGeometry(2.14, 3.16), new THREE.MeshBasicMaterial({
+    map: makeTex((c, w, h) => {
+      const bg = c.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#12141c'); bg.addColorStop(1, '#08090c');
+      c.fillStyle = bg; c.fillRect(0, 0, w, h);
+      // Subtle top hairline border
+      c.strokeStyle = 'rgba(200,176,138,0.35)'; c.lineWidth = 4; c.strokeRect(24, 24, w - 48, h - 48);
+      // Minimal geometric MS monogram mark
+      c.strokeStyle = '#c8b08a'; c.lineWidth = 8;
+      c.beginPath(); c.roundRect(w / 2 - 72, 118, 144, 144, 28); c.stroke();
+      c.fillStyle = '#c8b08a'; c.font = '700 68px "Space Grotesk", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('MS', w / 2, 194);
+      // Large crisp MOKIVO SPACE wordmark
+      c.fillStyle = '#f4f1ea'; c.font = '700 64px "Space Grotesk", sans-serif';
+      c.fillText('MOKIVO', w / 2, 378);
+      c.fillStyle = '#c8b08a'; c.fillText('SPACE', w / 2, 446);
+      // Clean divider rule
+      c.fillStyle = '#c8b08a'; c.fillRect(w / 2 - 70, 502, 140, 4);
+      // Supporting location & tagline
+      c.fillStyle = 'rgba(244,241,234,0.82)'; c.font = '600 28px "Space Grotesk", sans-serif';
+      c.fillText('AGRA · INDIA', w / 2, 558);
+      c.fillStyle = 'rgba(200,176,138,0.88)'; c.font = '600 22px Inter, sans-serif';
+      c.fillText('ATTENTION. TRUST. GROWTH.', w / 2, 626);
+    }, 512, 760)
+  }));
+  brandFace.position.z = 0.185;
+  g5.add(mono, inner, brandFace);
+  groups.push(g5);
+<!-- ... existing code ... -->
+  // --- SINGLE AUTHORITATIVE PLAYBACK CLOCK ---
+  let timelineTime = 0.90, playing = false, lastTs = 0, rafId = 0;
+
+  function updateClock() {
+    $('#seek').value = timelineTime.toFixed(2);
+    $('#clock').textContent = `${timelineTime.toFixed(1).padStart(4, '0')} / 18.0`;
+  }
+<!-- ... existing code ... -->
+  // Initial clean hero preview frame at t = 0.90s
+  renderFrame(timelineTime);
+  updateClock();
+})();
+</script>
+</body>
+</html>
