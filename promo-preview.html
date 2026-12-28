@@ -54,6 +54,6 @@ function start(){ensureAudio();audio.resume();if(t>=18){t=0;said=-1}playing=true
 $('#play').onclick=()=>{if(playing){playing=false;cancelAnimationFrame(raf);$('#play').textContent='▶ Play';if('speechSynthesis'in window)speechSynthesis.cancel()}else start()};
 $('#restart').onclick=()=>{playing=false;cancelAnimationFrame(raf);if('speechSynthesis'in window)speechSynthesis.cancel();t=0;said=-1;draw(0);update();$('#play').textContent='▶ Play'};
 $('#voice').onclick=()=>{voice=!voice;$('#voice').textContent='Voice: '+(voice?'on':'off');if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();if(voice&&playing){said=-1;speak(scenes.findIndex(s=>t>=s.a&&t<s.b))}};
-let t=0;draw(0);update();
+draw(0);update();
 })();
 </script></body></html>
